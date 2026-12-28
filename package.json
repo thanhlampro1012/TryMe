@@ -1,0 +1,20 @@
+{
+  "name": "@tryme/sdk",
+  "version": "0.2.0",
+  "description": "TRYME — Interactive Windows desktop sandbox & plugin SDK for trying desktop apps in the browser before downloading.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./kernel": "./src/kernel.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "build": "node scripts/build.mjs",
+    "sync:devorbit": "node scripts/build.mjs --sync-devorbit",
+    "dev": "node scripts/dev-server.mjs"
+  }
+}

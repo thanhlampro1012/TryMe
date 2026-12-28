@@ -1,0 +1,28 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #070b14;
+  color: #e6edf7;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.demo-page {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 24px 18px 48px;
+}
+
+.demo-head {
+  margin-bottom: 18px;
+}
+
+.demo-head h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+}
+
+.demo-head p {
+  margin: 0;
+  color: #9eb0c9;
+  font-size: 0.95rem;
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TRYME · Interactive Windows Sandbox</title>
+  <link rel="stylesheet" href="/dist/tryme.css">
+  <link rel="stylesheet" href="/demo/demo.css">
+</head>
+<body>
+  <main class="demo-page">
+    <header class="demo-head">
+      <h1>TRYME · Trải nghiệm phần mềm trước khi tải về</h1>
+      <p>Thử trực tiếp PieWheel, Dynamic Island và Desktop Pet trên một màn hình Windows 11 giả lập — 0 cài đặt, 0 SmartScreen.</p>
+    </header>
+    <script type="application/json" id="tryme-demo-cfg">
+      {
+        "piewheel": { "name": "PieWheel", "version": "1.0.0", "repoUrl": "https://github.com/thanhlampro1012/PieWheel-Windows" },
+        "dynamic-island": { "name": "Dynamic Island Windows", "repoUrl": "https://github.com/thanhlampro1012/Dynamic-Island-Windows" },
+        "desktop-pet": { "name": "Desktop Pet", "version": "1.1.0-rc.1", "pageUrl": "https://thanhlampro1012.github.io/DevOrbit/p/desktop-pet/" }
+      }
+    </script>
+    <tryme-stage preset="suite" lang="vi" atlas-url="/dist/pet-atlas.png" config-id="tryme-demo-cfg" sync-url></tryme-stage>
+  </main>
+  <script defer src="/dist/tryme.js"></script>
+</body>
+</html>
