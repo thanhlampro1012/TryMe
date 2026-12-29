@@ -71,20 +71,24 @@ def main():
             page.click('[data-slice-id="snapLeft"]')
             notes_snap = page.get_attribute('[data-win="notes"]', 'data-snap')
             check('PieWheel chia cửa sổ nửa trái', notes_snap == 'left', f'snap={notes_snap}')
-            toast_visible = page.locator('.tm-island-toast:not([hidden])').is_visible()
-            check('Dynamic Island hiện HUD toast khi PieWheel chạy', toast_visible)
+            toast_visible = page.locator('.tm-hud-toast:not([hidden])').is_visible()
+            check('HUD toast hiện khi PieWheel chạy', toast_visible)
 
-            # Bước 2: Tắt Mic 1 chạm trên Dynamic Island
-            page.click('.tm-island-mic')
-            mic_muted = page.locator('.tm-island.is-mic-muted').count() == 1
-            check('Dynamic Island tắt Mic 1 chạm đồng bộ', mic_muted)
+            check('Không còn viên thuốc Dynamic Island và cửa sổ nhạc', page.locator('.tm-island, [data-win="media"], [data-preset="dynamic-island"]').count() == 0)
 
-            # Bước 3: Copy #539bf5 kích hoạt Clipboard Mini Preview
+            # Bước 2: Đổi chữ bằng Text Tools
+            page.click('[data-text-mode="upper"]')
+            notes_val = page.locator('.tm-notes-area').input_value()
+            check('Text Tools đổi chữ HOA', notes_val == notes_val.upper() and 'PIEWHEEL' in notes_val, notes_val)
+
+            # Bước 3: Mic trên taskbar và nút Sao chép đều báo trên HUD
+            page.click('.tm-tray-mic')
+            check('Tắt Mic trên taskbar', page.get_attribute('.tm-tray-mic', 'aria-pressed') == 'true')
             page.click('[data-copy="#539bf5"]')
-            prev_text = page.locator('.tm-clip-preview:not([hidden])').inner_text()
-            check('Dynamic Island hiện Clipboard Mini Preview #539bf5', '#539bf5' in prev_text, prev_text)
+            copy_toast = page.locator('.tm-hud-toast:not([hidden])').inner_text()
+            check('Sao chép báo trên HUD', '#539bf5' in copy_toast, copy_toast)
 
-            # Bước 4: Mở Pet Dock, Vuốt ve nhận +2 xu & hoàn thành 4/4 bước
+            # Bước 4: Mở Pet Dock, Vuốt ve nhận +2 xu & hoàn thành 3/3 bước
             page.click('.tm-pet-btn')
             page.wait_for_selector('.tm-pet-dock:not([hidden])')
             page.click('[data-pet-act="pet"]')
@@ -93,7 +97,7 @@ def main():
 
             done_steps = page.locator('.tm-quest-item.is-done').count()
             banner_vis = page.locator('.tm-complete-banner:not([hidden])').is_visible()
-            check('Hoàn thành đủ 4/4 bước Suite và hiện banner chúc mừng', done_steps == 4 and banner_vis, f'done={done_steps}, banner={banner_vis}')
+            check('Hoàn thành đủ 3/3 bước Suite và hiện banner chúc mừng', done_steps == 3 and banner_vis, f'done={done_steps}, banner={banner_vis}')
 
             # Kiểm tra đổi giao diện Sáng / Tối (đồng thời kiểm tra click ngoài đóng Pet dock) & mở lại Phòng nhỏ Desktop Pet
             before_theme = page.get_attribute('.tm-root', 'data-theme')
@@ -138,6 +142,9 @@ def main():
             page.goto(BASE + '/try/?app=invalid_xyz', wait_until='networkidle')
             page.wait_for_selector('.tm-root[data-preset="suite"]')
             check('Deep-link ?app=invalid tự fallback an toàn về suite', True)
+            page.goto(BASE + '/try/?app=dynamic-island', wait_until='networkidle')
+            page.wait_for_selector('.tm-root[data-preset="suite"]')
+            check('Link cũ ?app=dynamic-island về Trọn bộ', 'dynamic-island' not in page.url, page.url)
 
             # Bản tiếng Anh /en/try/?app=piewheel
             page.goto(BASE + '/en/try/?app=piewheel', wait_until='networkidle')
@@ -145,17 +152,12 @@ def main():
             en_title = page.locator('h1').inner_text()
             check('Deep-link /en/try/?app=piewheel hoạt động chuẩn song ngữ', 'Try Windows apps' in en_title, en_title)
 
-            # 4. Mobile 360x740 (Android màn hẹp): không tràn ngang & Island pill nằm gọn trong desktop
+            # 4. Mobile 360x740 (Android màn hẹp): không tràn ngang
             page.set_viewport_size({'width': 360, 'height': 740})
             page.goto(BASE + '/try/', wait_until='networkidle')
             page.wait_for_selector('.tm-desktop')
             overflow_mobile = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
-            pill_fits = page.evaluate("""() => {
-              const d = document.querySelector('.tm-desktop').getBoundingClientRect();
-              const p = document.querySelector('.tm-island-pill').getBoundingClientRect();
-              return p.left >= d.left - 1 && p.right <= d.right + 1;
-            }""")
-            check('Mobile 360px không tràn ngang và Island nằm gọn', overflow_mobile <= 1 and pill_fits, f'overflow={overflow_mobile}, pill_fits={pill_fits}')
+            check('Mobile 360px không tràn ngang', overflow_mobile <= 1, f'overflow={overflow_mobile}')
 
             # 5. Standalone demo/index.html (strict CSP) — kiểm thử toàn diện TRYME v0.2 ở Desktop 1440px & Mobile 360px
             tryme_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -179,9 +181,8 @@ def main():
                 page.set_viewport_size({'width': 1440, 'height': 900})
                 page.goto(demo_url, wait_until='networkidle')
                 page.wait_for_selector('.tm-desktop')
-                drawer_hidden_standalone = page.locator('.tm-island-drawer').is_hidden()
                 room_hidden_standalone = page.locator('.tm-pet-room').is_hidden()
-                check('Standalone demo/index.html ẩn đúng [hidden] (drawer & room)', drawer_hidden_standalone and room_hidden_standalone, f'drawer={drawer_hidden_standalone}, room={room_hidden_standalone}')
+                check('Standalone demo/index.html ẩn đúng [hidden] (room)', room_hidden_standalone)
                 ov_demo_d = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
                 check('Standalone v0.2 Desktop 1440px không tràn ngang', ov_demo_d <= 1, f'overflow={ov_demo_d}')
 
@@ -236,45 +237,6 @@ def main():
                 notes_wop = page.evaluate("getComputedStyle(document.querySelector('[data-win=\"notes\"]')).getPropertyValue('--wop').trim()")
                 check('Drag-through sub-ring PieWheel thực thi đúng nút con Mờ 80%', chip_lit and wheel_closed_after_drag and notes_wop == '0.8', f'lit={chip_lit}, closed={wheel_closed_after_drag}, wop={notes_wop}')
 
-                # 5c. Bôi đen văn bản trực tiếp trong Ghi chú -> hiện .tm-sel-pop -> đẩy vào Dynamic Island Clipboard Preview + toast
-                page.evaluate("""() => {
-                  const ta = document.querySelector('.tm-notes-area');
-                  ta.focus();
-                  const idx = ta.value.indexOf('PieWheel');
-                  ta.setSelectionRange(idx, idx + 8);
-                  ta.dispatchEvent(new Event('select', { bubbles: true }));
-                }""")
-                page.wait_for_selector('.tm-sel-pop:not([hidden])')
-                sel_pop_fits = page.evaluate("""() => {
-                  const d = document.querySelector('.tm-desktop').getBoundingClientRect();
-                  const p = document.querySelector('.tm-sel-pop').getBoundingClientRect();
-                  const btn = document.querySelector('.tm-sel-pop-btn');
-                  return {
-                    fits: p.left >= d.left - 1 && p.right <= d.right + 1 && p.top >= d.top - 1 && p.bottom <= d.bottom + 1,
-                    aria: btn?.getAttribute('aria-label') || ''
-                  };
-                }""")
-                check('Bôi đen văn bản hiện nút nổi .tm-sel-pop có ARIA & kẹp trong desktop', sel_pop_fits['fits'] and len(sel_pop_fits['aria']) > 5, str(sel_pop_fits))
-                page.click('.tm-sel-pop-btn')
-                sel_clip_text = page.locator('.tm-clip-preview:not([hidden])').inner_text()
-                sel_toast_text = page.locator('.tm-hud-toast:not([hidden])').inner_text()
-                sel_hidden_after = page.locator('.tm-sel-pop').is_hidden()
-                check('Đẩy văn bản bôi đen vào Dynamic Island Clipboard Preview + toast', 'PieWheel' in sel_clip_text and 'PieWheel' in sel_toast_text and sel_hidden_after, f'clip={sel_clip_text!r}, toast={sel_toast_text!r}, hidden={sel_hidden_after}')
-
-                # 5c-bis. Bôi đen trong cửa sổ Code (#539bf5) hiện .tm-sel-pop và bấm ra ngoài sẽ tự ẩn
-                page.evaluate("""() => {
-                  const codeEl = document.querySelector('[data-win="code"] .tm-snippet code');
-                  const range = document.createRange();
-                  range.selectNodeContents(codeEl);
-                  const sel = window.getSelection();
-                  sel.removeAllRanges();
-                  sel.addRange(range);
-                  document.dispatchEvent(new Event('selectionchange'));
-                }""")
-                page.wait_for_selector('.tm-sel-pop:not([hidden])')
-                page.click('.tm-topbar')
-                check('Bôi đen trong cửa sổ Code hiện .tm-sel-pop và ẩn khi bấm ra ngoài', page.locator('.tm-sel-pop').is_hidden())
-
                 # 5d. Phòng nhỏ Desktop Pet SVG (.tm-room) phản ánh vật phẩm đã đặt & Miu Pixel đi lại thật
                 page.click('.tm-pet-btn')
                 page.wait_for_selector('.tm-pet-dock:not([hidden])')
@@ -295,7 +257,7 @@ def main():
                 page.click('[data-action="open-wheel"]')
                 page.wait_for_selector('.tm-wheel-layer:not([hidden])')
                 page.click('[data-slice-id="snapLeft"]')
-                page.click('.tm-island-mic')
+                page.click('[data-text-mode="upper"]')
                 page.click('.tm-pet-btn')
                 page.wait_for_selector('.tm-pet-dock:not([hidden])')
                 page.click('[data-pet-act="pet"]')
@@ -313,8 +275,7 @@ def main():
                 page.click('[data-action="open-wheel"]')
                 page.wait_for_selector('.tm-wheel-layer:not([hidden])')
                 page.click('[data-slice-id="snapLeft"]')
-                page.click('.tm-island-mic')
-                page.click('[data-copy="#539bf5"]')
+                page.click('[data-text-mode="upper"]')
                 page.click('.tm-pet-btn')
                 page.wait_for_selector('.tm-pet-dock:not([hidden])')
                 page.click('[data-pet-act="pet"]')
@@ -327,7 +288,7 @@ def main():
                 }""")
                 check('Mobile 360px: .tm-compare-card không tràn ngang và không che desktop', mob_check['ov'] <= 1 and mob_check['noCover'] and mob_check['fitsW'], str(mob_check))
 
-                # 5g. Kiểm tra bản tiếng Anh (EN) cho .tm-sel-pop và .tm-compare-card
+                # 5g. Kiểm tra bản tiếng Anh (EN) cho .tm-compare-card
                 en_ok = page.evaluate("""() => {
                   const host = document.createElement('div');
                   document.body.appendChild(host);
@@ -337,14 +298,12 @@ def main():
                     downloads: { piewheel: { name: 'PieWheel', version: '1.0.0', downloadUrl: 'https://example.org/pw.zip' } }
                   });
                   try {
-                    const selLabel = host.querySelector('.tm-sel-pop-btn')?.textContent?.trim() || '';
                     inst.kernel.emit('piewheel:open', { x: 50, y: 50 });
                     inst.kernel.snapWindow('notes', 'left');
                     inst.kernel.setNotesText('HELLO', 'piewheel', 'UPPER');
                     const cmp = host.querySelector('.tm-compare-card:not([hidden])')?.innerText || '';
                     return {
-                      ok: selLabel === 'Send to Island' && cmp.includes('TRYME Web') && cmp.includes('Native Windows') && cmp.includes('~8 MB RAM'),
-                      selLabel,
+                      ok: cmp.includes('TRYME Web') && cmp.includes('Native Windows') && cmp.includes('~8 MB RAM'),
                       cmp: cmp.slice(0, 120)
                     };
                   } finally {
@@ -352,7 +311,7 @@ def main():
                     host.remove();
                   }
                 }""")
-                check('Song ngữ EN cho .tm-sel-pop và .tm-compare-card', en_ok.get('ok', False), str(en_ok))
+                check('Song ngữ EN cho .tm-compare-card', en_ok.get('ok', False), str(en_ok))
             finally:
                 demo_srv.shutdown()
                 demo_srv.server_close()

@@ -4,19 +4,13 @@ import { t } from './i18n.js';
 const PRESET_EVENT_RULES = {
   suite: [
     { stepId: 'snap', events: ['window:snap'] },
-    { stepId: 'mic',  events: ['mic:toggle'] },
-    { stepId: 'clip', events: ['clipboard:preview'] },
+    { stepId: 'text', events: ['text:transform'] },
     { stepId: 'pet',  events: ['pet:interact', 'focus:start', 'focus:complete'] }
   ],
   piewheel: [
     { stepId: 'open', events: ['piewheel:open'] },
     { stepId: 'snap', events: ['window:snap'] },
     { stepId: 'text', events: ['text:transform'] }
-  ],
-  'dynamic-island': [
-    { stepId: 'mic',  events: ['mic:toggle'] },
-    { stepId: 'clip', events: ['clipboard:preview'] },
-    { stepId: 'live', events: ['download:start', 'focus:start', 'media:toggle'] }
   ],
   'desktop-pet': [
     { stepId: 'pet',   events: ['pet:interact'] },

@@ -4,11 +4,10 @@ export const STRINGS = {
   vi: {
     brand: 'TRYME',
     suiteName: 'Trọn bộ Windows',
-    suiteDesc: 'PieWheel + Dynamic Island + Desktop Pet phối hợp trực tiếp trên cùng một màn hình.',
+    suiteDesc: 'PieWheel + Desktop Pet phối hợp trực tiếp trên cùng một màn hình.',
     apps: {
-      suite: { label: 'Trọn bộ (3 app)', short: 'Trọn bộ', tagline: 'Thử cả 3 công cụ Windows phối hợp với nhau.' },
+      suite: { label: 'Trọn bộ (2 app)', short: 'Trọn bộ', tagline: 'Thử cả 2 công cụ Windows phối hợp với nhau.' },
       piewheel: { label: 'PieWheel', short: 'PieWheel', tagline: 'Menu tròn 8 cánh: giữ chuột phải hoặc Space → kéo → thả.' },
-      'dynamic-island': { label: 'Dynamic Island', short: 'Dynamic Island', tagline: 'Viên thuốc đầu màn hình: tắt Mic 1 chạm, Clipboard Preview, Live Activity.' },
       'desktop-pet': { label: 'Desktop Pet', short: 'Desktop Pet', tagline: 'Bạn nhỏ pixel đi dọc taskbar: vuốt ve, tập trung nhận xu, trang trí phòng.' }
     },
     controls: {
@@ -25,10 +24,6 @@ export const STRINGS = {
       snapBadges: { left: 'NỬA TRÁI', right: 'NỬA PHẢI', max: 'PHÓNG TO', center: 'CĂN GIỮA' },
       micOn: 'Mic đang bật',
       micOff: 'Mic đã tắt',
-      dndOn: 'Không làm phiền: Bật',
-      dndOff: 'Không làm phiền: Tắt',
-      ghostOn: 'Chế độ Ẩn (OBS)',
-      ghostOff: 'Đang hiện bình thường',
       snapLeft: 'Chia nửa trái',
       snapRight: 'Chia nửa phải',
       maximize: 'Phóng to / Khôi phục',
@@ -37,13 +32,6 @@ export const STRINGS = {
       close: 'Đóng',
       copy: 'Sao chép',
       copied: 'Đã chép!',
-      play: 'Phát nhạc',
-      pause: 'Tạm dừng',
-      startDownload: 'Thử tải bản mẫu',
-      downloading: 'Đang tải…',
-      downloadDone: 'Tải xong bản mẫu',
-      quickNotePlaceholder: 'Gõ "10s Họp nhóm" hoặc ghi chú nhanh…',
-      quickNoteSend: 'Lưu',
       petButton: 'Vuốt ve',
       feedButton: 'Cho ăn',
       focusButton: 'Tập trung 10s',
@@ -55,16 +43,14 @@ export const STRINGS = {
       stepProgress: (done, total) => `Tiến độ thử: ${done}/${total} bước`,
       allDoneTitle: 'Bạn đã trải nghiệm trọn vẹn!',
       allDoneBody: 'Sẵn sàng dùng bản gốc siêu nhẹ ngay trên Windows 10/11 thật chưa?',
-      mobileHint: 'Chạm các nút bên dưới để trải nghiệm mượt trên màn hình nhỏ.',
-      sendToIsland: 'Đẩy lên Island',
-      sendToIslandAria: 'Đẩy đoạn văn bản đang bôi đen vào Dynamic Island Clipboard Preview'
+      mobileHint: 'Chạm các nút bên dưới để trải nghiệm mượt trên màn hình nhỏ.'
     },
     compare: {
       ariaLabel: 'So sánh bản Web TRYME và bản Windows gốc',
       title: 'Bản Web vs Bản Windows gốc',
       webTitle: 'Bản Web TRYME',
       webSub: '0 cài đặt, mô phỏng nhanh',
-      webPoints: ['Chạy ngay trên trình duyệt, không cần tải', 'Mô phỏng 3 công cụ trong hộp cát an toàn'],
+      webPoints: ['Chạy ngay trên trình duyệt, không cần tải', 'Mô phỏng 2 công cụ trong hộp cát an toàn'],
       nativeTitle: 'Bản Windows gốc',
       nativeSub: '~8 MB RAM, chạy trên mọi app thật',
       nativePoints: ['Tắt Mic, ghim & chia cửa sổ toàn Windows', 'Nhị phân Win32 siêu nhẹ, không Electron'],
@@ -74,16 +60,12 @@ export const STRINGS = {
     windows: {
       notes: {
         title: 'Ghi chú · Study Notes',
-        defaultText: 'Khám phá PieWheel cùng Dynamic Island trên Windows 11',
+        defaultText: 'Khám phá PieWheel cùng Desktop Pet trên Windows 11',
         helper: 'Chọn văn bản hoặc mở PieWheel → cánh 10h (Text Tools) để đổi HOA, bỏ dấu hoặc định dạng JSON.'
       },
       code: {
         title: 'Trình soạn · theme.css',
-        helper: 'Bấm Sao chép một mẫu bên dưới để xem Dynamic Island bật Clipboard Mini Preview tức thì.'
-      },
-      media: {
-        title: 'Nhạc & Tải xuống',
-        helper: 'Phát nhạc để xem lời đồng bộ, hoặc bấm tải bản mẫu để xem Live Activity trên Dynamic Island.'
+        helper: 'Cửa sổ thứ hai để thử chia đôi màn hình, ghim và làm mờ bằng PieWheel.'
       }
     },
     slices: {
@@ -91,35 +73,27 @@ export const STRINGS = {
       snaplens: { label: 'SnapLens', short: 'SnapLens', sub: ['Quét OCR mẫu', 'Ghim thẻ ảnh', 'Soi mã màu'] },
       snapRight: { label: 'Nửa phải', short: 'Phải', sub: ['Nửa phải', 'Phóng to', 'Căn giữa'] },
       context: { label: 'Theo app', short: 'Theo app', sub: ['Tắt/bật Mic', 'Ghi chú nhanh', 'Copy mẫu'] },
-      island: { label: 'Island', short: 'Island', sub: ['Mở Island', 'Tắt/bật Mic', 'Hẹn giờ 10s'] },
-      history: { label: 'Lịch sử', short: 'Lịch sử', sub: ['Mở Clipboard', 'Xem SnapLens'] },
+      notes: { label: 'Ghi chú & Mic', short: 'Ghi chú', sub: ['Ghi chú nhanh', 'Tắt/bật Mic', 'Hẹn giờ 10s'] },
+      history: { label: 'Lịch sử', short: 'Lịch sử', sub: ['Xem Clipboard', 'Xem SnapLens'] },
       snapLeft: { label: 'Nửa trái', short: 'Trái', sub: ['Nửa trái', 'Khôi phục', 'Căn giữa'] },
       textTools: { label: 'Text Tools', short: 'Chữ', sub: ['VIẾT HOA', 'viết thường', 'Bỏ dấu', 'Format JSON'] }
     },
-    island: {
-      ready: 'Dynamic Island · Sẵn sàng',
-      micMutedToast: 'Đã tắt Microphone toàn máy (đồng bộ PieWheel)',
+    hud: {
+      micMutedToast: 'Đã tắt Microphone toàn máy',
       micLiveToast: 'Đã bật lại Microphone',
-      dndToast: on => on ? 'Đã bật Không làm phiền (DND)' : 'Đã tắt Không làm phiền',
-      ghostToast: on => on ? 'Ghost Mode: Ẩn Island khi chia sẻ màn hình' : 'Đã tắt Ghost Mode',
       snapToast: pos => ({ left: 'Đã ghim cửa sổ nửa trái', right: 'Đã ghim cửa sổ nửa phải', max: 'Đã phóng to cửa sổ', center: 'Đã căn giữa cửa sổ', normal: 'Đã khôi phục kích thước cửa sổ' }[pos] || 'Đã sắp xếp cửa sổ'),
       pinToast: on => on ? 'Đã ghim cửa sổ luôn nổi trên cùng' : 'Đã bỏ ghim cửa sổ',
       opacityToast: pct => `Độ mờ cửa sổ: ${pct}%`,
-      textToast: mode => `PieWheel Text Tools: ${mode} (Island đã bỏ qua clipboard tạm)`,
+      textToast: mode => `PieWheel Text Tools: ${mode}`,
       ocrToast: 'SnapLens OCR: "TRYME · 0 cài đặt, thử ngay trên web"',
       ocrBody: 'TRYME · 0 cài đặt, thử ngay trên trình duyệt',
       colorBody: 'rgb(83, 155, 245) · Tương phản 6.2:1 trên #22272e',
-      noteSaved: txt => `Đã lưu ghi chú: "${txt}"`,
       timerStarted: (sec, label) => `Đếm ngược ${sec}s${label ? ' · ' + label : ''}`,
       focusDone: coins => `Hoàn thành phiên tập trung! Bé nhận +${coins} xu`,
       petToast: msg => `Desktop Pet · ${msg}`,
-      colorLabel: 'Xem trước mã màu',
-      mathLabel: 'Tính nhanh biểu thức',
-      translateLabel: 'Dịch nhanh EN → VI',
-      selectionLabel: 'Văn bản vừa chọn',
-      selectionToast: txt => `Đã đẩy vào Dynamic Island Clipboard: "${txt.length > 36 ? txt.slice(0, 36) + '…' : txt}"`,
-      tabs: { quick: 'Nhanh', clip: 'Clipboard', music: 'Nhạc' },
-      captureTitle: 'Ghi chú & Hẹn giờ nhanh'
+      copied: txt => `Đã chép: "${txt.length > 36 ? txt.slice(0, 36) + '…' : txt}"`,
+      clipHistory: items => `Clipboard: ${items.slice(0, 3).join('  ·  ')}`,
+      notesReady: 'Cửa sổ Ghi chú đã sẵn sàng, bạn gõ luôn nhé'
     },
     pet: {
       name: 'Miu Pixel',
@@ -154,8 +128,7 @@ export const STRINGS = {
     quests: {
       suite: [
         { id: 'snap', title: 'Mở PieWheel & chia cửa sổ', hint: 'Giữ chuột phải (hoặc bấm nút Mở PieWheel) → chọn Nửa trái hoặc Nửa phải.' },
-        { id: 'mic', title: 'Tắt Mic 1 chạm đồng bộ Island', hint: 'Bấm chấm Mic trên Dynamic Island, hoặc chọn chip Tắt/bật Mic trong PieWheel.' },
-        { id: 'clip', title: 'Xem Clipboard Mini Preview', hint: 'Trong cửa sổ theme.css, bấm Sao chép #539bf5 hoặc (12+8)*3.' },
+        { id: 'text', title: 'Đổi chữ với Text Tools', hint: 'Mở PieWheel → cánh Chữ, hoặc bấm HOA / Bỏ dấu trong cửa sổ Ghi chú.' },
         { id: 'pet', title: 'Tập trung cùng Desktop Pet', hint: 'Chạm Miu Pixel ở thanh taskbar → bấm Tập trung 10s (hoặc Vuốt ve).' }
       ],
       piewheel: [
@@ -163,14 +136,9 @@ export const STRINGS = {
         { id: 'snap', title: 'Chia đôi cửa sổ bằng 1 cử chỉ', hint: 'Kéo sang cánh 9h (Nửa trái) hoặc 3h (Nửa phải) rồi thả.' },
         { id: 'text', title: 'Biến đổi văn bản với Text Tools', hint: 'Mở PieWheel → cánh 10h (Text Tools) để đổi HOA hoặc Bỏ dấu.' }
       ],
-      'dynamic-island': [
-        { id: 'mic', title: 'Tắt/bật Mic toàn máy 1 chạm', hint: 'Bấm trực tiếp chấm Mic ở đầu Dynamic Island.' },
-        { id: 'clip', title: 'Kích hoạt Clipboard Mini Preview', hint: 'Bấm Sao chép #539bf5 hoặc (12+8)*3 trong cửa sổ theme.css.' },
-        { id: 'live', title: 'Xem Live Activity nền', hint: 'Bấm Thử tải bản mẫu ở cửa sổ Nhạc & Tải xuống (hoặc mở Island hẹn giờ).' }
-      ],
       'desktop-pet': [
         { id: 'pet', title: 'Chạm & tương tác bé trên taskbar', hint: 'Bấm vào Miu Pixel ở thanh taskbar → chọn Vuốt ve hoặc Cho ăn.' },
-        { id: 'focus', title: 'Chạy phiên tập trung 10 giây', hint: 'Bấm Tập trung 10s để xem bé đồng hành và hiện bộ đếm trên Island.' },
+        { id: 'focus', title: 'Chạy phiên tập trung 10 giây', hint: 'Bấm Tập trung 10s để xem bé đồng hành, mở lại bé để xem đồng hồ đếm.' },
         { id: 'room', title: 'Đội phụ kiện hoặc bày phòng nhỏ', hint: 'Mở Phòng nhỏ để đội mũ/khăn hoặc đặt đèn, chậu cây bằng xu.' }
       ]
     }
@@ -178,11 +146,10 @@ export const STRINGS = {
   en: {
     brand: 'TRYME',
     suiteName: 'Windows Productivity Suite',
-    suiteDesc: 'PieWheel + Dynamic Island + Desktop Pet working together on one live desktop.',
+    suiteDesc: 'PieWheel + Desktop Pet working together on one live desktop.',
     apps: {
-      suite: { label: 'Full Suite (3 apps)', short: 'Full Suite', tagline: 'Try all three Windows tools working together in real time.' },
+      suite: { label: 'Full Suite (2 apps)', short: 'Full Suite', tagline: 'Try both Windows tools working together in real time.' },
       piewheel: { label: 'PieWheel', short: 'PieWheel', tagline: '8-slice radial menu: hold Right-Click or Space → flick → release.' },
-      'dynamic-island': { label: 'Dynamic Island', short: 'Dynamic Island', tagline: 'Top-edge pill: 1-tap Mic Mute, Clipboard Mini Preview, Live Activity.' },
       'desktop-pet': { label: 'Desktop Pet', short: 'Desktop Pet', tagline: 'Taskbar pixel companion: pet, focus timer for coins, cozy mini room.' }
     },
     controls: {
@@ -199,10 +166,6 @@ export const STRINGS = {
       snapBadges: { left: 'LEFT', right: 'RIGHT', max: 'MAX', center: 'CENTER' },
       micOn: 'Mic live',
       micOff: 'Mic muted',
-      dndOn: 'Do Not Disturb: On',
-      dndOff: 'Do Not Disturb: Off',
-      ghostOn: 'Ghost Mode (OBS hidden)',
-      ghostOff: 'Visible normally',
       snapLeft: 'Snap left half',
       snapRight: 'Snap right half',
       maximize: 'Maximize / Restore',
@@ -211,13 +174,6 @@ export const STRINGS = {
       close: 'Close',
       copy: 'Copy',
       copied: 'Copied!',
-      play: 'Play track',
-      pause: 'Pause',
-      startDownload: 'Simulate download',
-      downloading: 'Downloading…',
-      downloadDone: 'Sample downloaded',
-      quickNotePlaceholder: 'Type "10s Standup" or a quick note…',
-      quickNoteSend: 'Save',
       petButton: 'Pet',
       feedButton: 'Feed',
       focusButton: 'Focus 10s',
@@ -229,16 +185,14 @@ export const STRINGS = {
       stepProgress: (done, total) => `Interactive tour: ${done}/${total} steps`,
       allDoneTitle: 'You experienced the real workflow!',
       allDoneBody: 'Ready to install the ultra-light native app on Windows 10/11?',
-      mobileHint: 'Tap the controls below for a touch-friendly interactive preview.',
-      sendToIsland: 'Send to Island',
-      sendToIslandAria: 'Send selected text to Dynamic Island Clipboard Preview'
+      mobileHint: 'Tap the controls below for a touch-friendly interactive preview.'
     },
     compare: {
       ariaLabel: 'Compare TRYME Web and Native Windows version',
       title: 'Web Preview vs Native Windows',
       webTitle: 'TRYME Web',
       webSub: 'Zero install, instant simulation',
-      webPoints: ['Runs directly in browser with zero setup', 'Simulates all 3 tools inside a safe sandbox'],
+      webPoints: ['Runs directly in browser with zero setup', 'Simulates both tools inside a safe sandbox'],
       nativeTitle: 'Native Windows',
       nativeSub: '~8 MB RAM, works across all real apps',
       nativePoints: ['System-wide Mic mute, pin & window snap', 'Ultra-light native Win32, zero Electron'],
@@ -248,16 +202,12 @@ export const STRINGS = {
     windows: {
       notes: {
         title: 'Notes · Study Notes',
-        defaultText: 'Explore PieWheel and Dynamic Island on Windows 11',
+        defaultText: 'Explore PieWheel and Desktop Pet on Windows 11',
         helper: 'Open PieWheel → 10 o’clock (Text Tools) to switch case, strip accents, or format JSON.'
       },
       code: {
         title: 'Editor · theme.css',
-        helper: 'Click Copy on any snippet below to trigger Dynamic Island’s Clipboard Mini Preview.'
-      },
-      media: {
-        title: 'Music & Downloads',
-        helper: 'Play a track for synced lyrics, or start a sample download to watch Live Activity.'
+        helper: 'A second window for trying PieWheel’s snap, pin and opacity actions.'
       }
     },
     slices: {
@@ -265,35 +215,27 @@ export const STRINGS = {
       snaplens: { label: 'SnapLens', short: 'SnapLens', sub: ['Quick OCR', 'Pin card', 'Color picker'] },
       snapRight: { label: 'Snap Right', short: 'Right', sub: ['Right half', 'Maximize', 'Center'] },
       context: { label: 'App Action', short: 'App', sub: ['Toggle Mic', 'Quick Note', 'Copy sample'] },
-      island: { label: 'Island', short: 'Island', sub: ['Open Island', 'Toggle Mic', '10s Timer'] },
+      notes: { label: 'Notes & Mic', short: 'Notes', sub: ['Quick Note', 'Toggle Mic', '10s Timer'] },
       history: { label: 'History', short: 'History', sub: ['Clipboard', 'SnapLens Log'] },
       snapLeft: { label: 'Snap Left', short: 'Left', sub: ['Left half', 'Restore', 'Center'] },
       textTools: { label: 'Text Tools', short: 'Text', sub: ['UPPERCASE', 'lowercase', 'Strip accents', 'Format JSON'] }
     },
-    island: {
-      ready: 'Dynamic Island · Ready',
-      micMutedToast: 'Global Microphone muted (synced with PieWheel)',
+    hud: {
+      micMutedToast: 'Global Microphone muted',
       micLiveToast: 'Microphone unmuted',
-      dndToast: on => on ? 'Do Not Disturb enabled' : 'Do Not Disturb disabled',
-      ghostToast: on => on ? 'Ghost Mode: Hidden from screen sharing' : 'Ghost Mode disabled',
       snapToast: pos => ({ left: 'Window snapped to left half', right: 'Window snapped to right half', max: 'Window maximized', center: 'Window centered', normal: 'Window restored' }[pos] || 'Window updated'),
       pinToast: on => on ? 'Window pinned always on top' : 'Window unpinned',
       opacityToast: pct => `Window opacity: ${pct}%`,
-      textToast: mode => `PieWheel Text Tools: ${mode} (Island ignored temp clipboard)`,
+      textToast: mode => `PieWheel Text Tools: ${mode}`,
       ocrToast: 'SnapLens OCR: "TRYME · Zero install, try live in browser"',
       ocrBody: 'TRYME · Zero install, try live in browser',
       colorBody: 'rgb(83, 155, 245) · Contrast 6.2:1 on #22272e',
-      noteSaved: txt => `Quick note saved: "${txt}"`,
       timerStarted: (sec, label) => `Countdown ${sec}s${label ? ' · ' + label : ''}`,
       focusDone: coins => `Focus session complete! Buddy earned +${coins} coins`,
       petToast: msg => `Desktop Pet · ${msg}`,
-      colorLabel: 'Color Swatch Preview',
-      mathLabel: 'Instant Math',
-      translateLabel: 'Quick Translate EN → VI',
-      selectionLabel: 'Selected Text',
-      selectionToast: txt => `Sent to Dynamic Island Clipboard: "${txt.length > 36 ? txt.slice(0, 36) + '…' : txt}"`,
-      tabs: { quick: 'Quick', clip: 'Clipboard', music: 'Music' },
-      captureTitle: 'Quick Note & Timer'
+      copied: txt => `Copied: "${txt.length > 36 ? txt.slice(0, 36) + '…' : txt}"`,
+      clipHistory: items => `Clipboard: ${items.slice(0, 3).join('  ·  ')}`,
+      notesReady: 'Notes is ready, start typing'
     },
     pet: {
       name: 'Miu Pixel',
@@ -328,8 +270,7 @@ export const STRINGS = {
     quests: {
       suite: [
         { id: 'snap', title: 'Open PieWheel & snap a window', hint: 'Hold Right-Click (or click Open PieWheel) → pick Snap Left or Snap Right.' },
-        { id: 'mic', title: '1-tap Mic Mute synced to Island', hint: 'Click the Mic indicator on Dynamic Island, or trigger Toggle Mic in PieWheel.' },
-        { id: 'clip', title: 'Trigger Clipboard Mini Preview', hint: 'In theme.css, click Copy on #539bf5 or (12+8)*3.' },
+        { id: 'text', title: 'Transform text with Text Tools', hint: 'Open PieWheel → Text, or press UPPER / ASCII in the Notes window.' },
         { id: 'pet', title: 'Interact or focus with Desktop Pet', hint: 'Click Miu Pixel on the taskbar → start Focus 10s (or Pet).' }
       ],
       piewheel: [
@@ -337,14 +278,9 @@ export const STRINGS = {
         { id: 'snap', title: 'Snap a window in one gesture', hint: 'Drag to 9 o’clock (Snap Left) or 3 o’clock (Snap Right) and release.' },
         { id: 'text', title: 'Transform text with Text Tools', hint: 'Open PieWheel → 10 o’clock (Text Tools) for UPPERCASE or Strip accents.' }
       ],
-      'dynamic-island': [
-        { id: 'mic', title: '1-tap Global Mic Mute', hint: 'Click the orange/red Mic indicator on Dynamic Island.' },
-        { id: 'clip', title: 'Test Clipboard Mini Preview', hint: 'Click Copy on #539bf5 or (12+8)*3 in theme.css.' },
-        { id: 'live', title: 'Watch Live Activity in action', hint: 'Click Simulate download in Music & Downloads (or start a timer in Island).' }
-      ],
       'desktop-pet': [
         { id: 'pet', title: 'Pet or feed your taskbar buddy', hint: 'Click Miu Pixel on the taskbar → choose Pet or Feed.' },
-        { id: 'focus', title: 'Complete a 10s focus sprint', hint: 'Click Focus 10s to watch Miu focus and sync countdown to Island.' },
+        { id: 'focus', title: 'Complete a 10s focus sprint', hint: 'Click Focus 10s to watch Miu focus, then reopen Miu to see the countdown.' },
         { id: 'room', title: 'Equip gear or decorate Mini Room', hint: 'Open Mini Room to equip a hat/scarf or toggle desk decor.' }
       ]
     }
@@ -370,8 +306,6 @@ const ICON_PATHS = {
   maximize: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/>',
   copy: '<rect x="5.5" y="5.5" width="8" height="8.5" rx="1.4"/><path d="M3.5 10.5H3a1.2 1.2 0 0 1-1.2-1.2V3A1.2 1.2 0 0 1 3 1.8h6.3A1.2 1.2 0 0 1 10.5 3v.6"/>',
   check: '<path d="M3 8.5l3.2 3.2L13 4.8"/>',
-  play: '<path d="M4.5 3l8.5 5-8.5 5z" fill="currentColor" stroke="none"/>',
-  pause: '<rect x="4" y="3" width="2.8" height="10" rx=".7" fill="currentColor" stroke="none"/><rect x="9.2" y="3" width="2.8" height="10" rx=".7" fill="currentColor" stroke="none"/>',
   download: '<path d="M8 2.2v8.2M4.8 7.5L8 10.7l3.2-3.2M2.5 13.5h11"/>',
   moon: '<path d="M12.8 9.8A5.4 5.4 0 0 1 6.2 3.2a5.6 5.6 0 1 0 6.6 6.6z"/>',
   sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>',
@@ -379,15 +313,11 @@ const ICON_PATHS = {
   spark: '<path d="M8 1.8l1.4 4.1 4.1 1.4-4.1 1.4L8 12.8l-1.4-4.1-4.1-1.4 4.1-1.4z"/>',
   text: '<path d="M3 4h10M8 4v9M5.5 13h5"/>',
   lens: '<circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4l3.4 3.4"/>',
-  island: '<rect x="2" y="5" width="12" height="6" rx="3"/><circle cx="5.2" cy="8" r="1.2" fill="currentColor" stroke="none"/>',
   clock: '<circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.5 1.5"/>',
   heart: '<path d="M8 13.4s-5.2-3.2-5.2-6.8A3 3 0 0 1 8 4.7a3 3 0 0 1 5.2 1.9c0 3.6-5.2 6.8-5.2 6.8z"/>',
   home: '<path d="M2.5 7.5L8 2.5l5.5 5V13.5h-4v-3.8h-3v3.8h-4z"/>',
-  eyeOff: '<path d="M2 2l12 12"/><path d="M6.4 6.4A2.5 2.5 0 0 0 9.6 9.6"/><path d="M2.2 8s2.2-4 5.8-4c1.2 0 2.3.4 3.2 1M13.8 8s-1.2 2.2-3.2 3.3"/>',
-  bellOff: '<path d="M2 2l12 12"/><path d="M5.5 5.5A3.8 3.8 0 0 1 11.8 8v2.5l1.2 1.2H3l1.2-1.2V8"/><path d="M6.7 13.5a1.5 1.5 0 0 0 2.6 0"/>',
   note: '<rect x="3" y="2" width="10" height="12" rx="1.4"/><path d="M5.5 5.5h5M5.5 8.2h5M5.5 10.9h3"/>',
   code: '<path d="M5.4 4.5L2 8l3.4 3.5M10.6 4.5L14 8l-3.4 3.5M9.1 3.2l-2.2 9.6"/>',
-  music: '<path d="M6 12.2V4l7-1.4v8.2"/><circle cx="4.5" cy="12.2" r="1.7"/><circle cx="11.5" cy="10.8" r="1.7"/>',
   history: '<path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 3v3h3M8 5.2V8l2 1.2"/>',
   chevronRight: '<path d="M6 3.5L10.5 8 6 12.5"/>',
   close: '<path d="M4 4l8 8M12 4l-8 8"/>'

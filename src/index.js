@@ -1,14 +1,14 @@
 // Điểm vào chính của TRYME SDK: cung cấp mountTryMe(), Web Component <tryme-stage>, và tự khởi động trên DevOrbit /try/.
 import { createTryMeKernel } from './kernel.js';
 import { pieWheelPlugin } from './plugins/piewheel.js';
-import { dynamicIslandPlugin } from './plugins/dynamic-island.js';
+import { hudPlugin } from './plugins/hud.js';
 import { desktopPetPlugin } from './plugins/desktop-pet.js';
 import { attachStoryboard } from './storyboard.js';
 import { mountDesktopShell } from './ui/desktop-shell.js';
 
 export { createTryMeKernel, registerPlugin, listPlugins, validatePluginSpec } from './kernel.js';
 export { pieWheelPlugin, PIE_SLICES, resolveSliceFromDelta, executePieAction } from './plugins/piewheel.js';
-export { dynamicIslandPlugin } from './plugins/dynamic-island.js';
+export { hudPlugin } from './plugins/hud.js';
 export { desktopPetPlugin } from './plugins/desktop-pet.js';
 export { attachStoryboard, getQuestSteps } from './storyboard.js';
 
@@ -19,7 +19,7 @@ export function mountTryMe(container, options = {}) {
 
   const kernel = createTryMeKernel({ lang, preset, theme: hostTheme, syncGlobal: true });
   const piePlugin = kernel.registerPlugin(pieWheelPlugin);
-  const islandPlugin = kernel.registerPlugin(dynamicIslandPlugin);
+  const hud = kernel.registerPlugin(hudPlugin);
   const petPlugin = kernel.registerPlugin(desktopPetPlugin);
 
   const emitHost = (name, detail) => {
@@ -78,7 +78,7 @@ export function mountTryMe(container, options = {}) {
     unsubPreset();
     themeObserver?.disconnect();
     storyboard.dispose();
-    islandPlugin.dispose?.();
+    hud.dispose?.();
     petPlugin.dispose?.();
     kernel.dispose?.();
     ui.unmount();

@@ -2,42 +2,12 @@
 // Hoàn toàn không phụ thuộc DOM (chạy & kiểm thử trực tiếp trên Node.js).
 import { t } from './i18n.js';
 
-export const VALID_PRESETS = ['suite', 'piewheel', 'dynamic-island', 'desktop-pet'];
+export const VALID_PRESETS = ['suite', 'piewheel', 'desktop-pet'];
 
 export function normalizePreset(preset) {
   const clean = String(preset || '').trim().toLowerCase();
   return VALID_PRESETS.includes(clean) ? clean : 'suite';
 }
-
-const MINI_DICT = {
-  reschedule: 'đổi lịch hẹn',
-  focus: 'tập trung',
-  shortcut: 'phím tắt nhanh',
-  companion: 'người bạn đồng hành',
-  clipboard: 'bộ nhớ tạm',
-  workflow: 'quy trình làm việc',
-  sandbox: 'môi trường thử an toàn'
-};
-
-export const DEMO_TRACKS = [
-  {
-    id: 'midnight-orbit',
-    title: 'Midnight Orbit (Lo-fi)',
-    artist: 'DevOrbit Radio',
-    lyrics: [
-      '00:08 · Gõ phím nhẹ giữa đêm mưa yên tĩnh',
-      '00:16 · Một cử chỉ mở vòng chọn ngay dưới tay',
-      '00:24 · Viên thuốc nhỏ giữ nhịp tập trung trôi êm',
-      '00:32 · Bạn nhỏ pixel lặng lẽ bước trên thanh tác vụ'
-    ],
-    lyricsEn: [
-      '00:08 · Soft keystrokes in a quiet midnight rain',
-      '00:16 · One swift flick summons every tool in reach',
-      '00:24 · Top-edge pill keeps focus flowing steady',
-      '00:32 · Tiny pixel buddy patrols the taskbar below'
-    ]
-  }
-];
 
 export const COSMETIC_CATALOG = [
   { id: 'hat-cozy', slot: 'head', price: 0, sx: 0, sy: 192 },
@@ -51,72 +21,6 @@ export const DECOR_CATALOG = [
   { id: 'books', price: 6 },
   { id: 'poster', price: 10 }
 ];
-
-// Trình tính biểu thức số học an toàn (đệ quy xuống — tuyệt đối không dùng eval/Function).
-export function safeEvaluateMath(raw) {
-  const input = String(raw || '').trim();
-  if (!input || input.length > 64 || !/^[\d\s+\-*/().]+$/.test(input)) return null;
-  if (!/[+\-*/]/.test(input)) return null;
-  let pos = 0;
-  const skip = () => { while (pos < input.length && /\s/.test(input[pos])) pos++; };
-  const parseExpr = () => {
-    let val = parseTerm();
-    if (val === null) return null;
-    while (true) {
-      skip();
-      const ch = input[pos];
-      if (ch !== '+' && ch !== '-') break;
-      pos++;
-      const rhs = parseTerm();
-      if (rhs === null) return null;
-      val = ch === '+' ? val + rhs : val - rhs;
-    }
-    return val;
-  };
-  const parseTerm = () => {
-    let val = parseFactor();
-    if (val === null) return null;
-    while (true) {
-      skip();
-      const ch = input[pos];
-      if (ch !== '*' && ch !== '/') break;
-      pos++;
-      const rhs = parseFactor();
-      if (rhs === null) return null;
-      if (ch === '/' && rhs === 0) return null;
-      val = ch === '*' ? val * rhs : val / rhs;
-    }
-    return val;
-  };
-  const parseFactor = () => {
-    skip();
-    if (pos >= input.length) return null;
-    if (input[pos] === '+') { pos++; return parseFactor(); }
-    if (input[pos] === '-') { pos++; const v = parseFactor(); return v === null ? null : -v; }
-    if (input[pos] === '(') {
-      pos++;
-      const v = parseExpr();
-      skip();
-      if (v === null || input[pos] !== ')') return null;
-      pos++;
-      return v;
-    }
-    const start = pos;
-    let dots = 0;
-    while (pos < input.length && (/[\d.]/.test(input[pos]))) {
-      if (input[pos] === '.') dots++;
-      if (dots > 1) return null;
-      pos++;
-    }
-    if (pos === start) return null;
-    const num = Number(input.slice(start, pos));
-    return Number.isFinite(num) ? num : null;
-  };
-  const result = parseExpr();
-  skip();
-  if (result === null || pos !== input.length || !Number.isFinite(result)) return null;
-  return Math.round(result * 10000) / 10000;
-}
 
 // Bỏ dấu tiếng Việt giữ đúng hình thái chữ hoa/thường.
 export function stripVietnameseAccents(text) {
@@ -142,37 +46,6 @@ export function transformText(text, mode) {
   return src;
 }
 
-export function detectClipboardPreview(text) {
-  const clean = String(text || '').trim();
-  if (!clean) return null;
-  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(clean)) {
-    return { kind: 'color', raw: clean, hex: clean.toLowerCase() };
-  }
-  const mathVal = safeEvaluateMath(clean);
-  if (mathVal !== null) {
-    return { kind: 'math', raw: clean, value: String(mathVal) };
-  }
-  const wordKey = clean.toLowerCase();
-  if (Object.hasOwn(MINI_DICT, wordKey)) {
-    return { kind: 'translate', raw: clean, translated: MINI_DICT[wordKey] };
-  }
-  return null;
-}
-
-export function parseQuickCapture(raw) {
-  const txt = String(raw || '').trim();
-  if (!txt) return null;
-  const timerMatch = txt.match(/^(?:\/t\s+)?(\d{1,3})\s*(s|sec|m|min)\b(?:\s+(.*))?$/i);
-  if (timerMatch) {
-    const amount = Number(timerMatch[1]);
-    const unit = timerMatch[2].toLowerCase();
-    // Trong sandbox, phút được rút gọn nhẹ cho dễ thấy đếm ngược nếu > 60s vẫn giữ chính xác số giây khi gõ s.
-    const seconds = Math.max(3, Math.min(3600, unit.startsWith('m') ? amount * 60 : amount));
-    return { kind: 'timer', seconds, label: (timerMatch[3] || '').trim() };
-  }
-  return { kind: 'note', text: txt.slice(0, 120) };
-}
-
 function defaultWindows(lang) {
   const en = lang === 'en';
   return {
@@ -181,18 +54,13 @@ function defaultWindows(lang) {
       x: 4, y: 12, w: 46, h: 64,
       snap: 'normal', z: 3, pinned: false, opacity: 100,
       text: en
-        ? 'Explore PieWheel and Dynamic Island on Windows 11'
-        : 'Khám phá PieWheel cùng Dynamic Island trên Windows 11'
+        ? 'Explore PieWheel and Desktop Pet on Windows 11'
+        : 'Khám phá PieWheel cùng Desktop Pet trên Windows 11'
     },
     code: {
       id: 'code',
-      x: 52, y: 14, w: 44, h: 42,
+      x: 52, y: 14, w: 44, h: 60,
       snap: 'normal', z: 2, pinned: false, opacity: 100
-    },
-    media: {
-      id: 'media',
-      x: 52, y: 58, w: 44, h: 28,
-      snap: 'normal', z: 1, pinned: false, opacity: 100
     }
   };
 }
@@ -202,7 +70,6 @@ export function createInitialState({ lang = 'vi', preset = 'suite', theme = 'dar
   const validPreset = normalizePreset(preset);
   const enabledApps = {
     piewheel: validPreset === 'suite' || validPreset === 'piewheel',
-    'dynamic-island': validPreset === 'suite' || validPreset === 'dynamic-island',
     'desktop-pet': validPreset === 'suite' || validPreset === 'desktop-pet'
   };
   return {
@@ -210,25 +77,15 @@ export function createInitialState({ lang = 'vi', preset = 'suite', theme = 'dar
     preset: validPreset,
     theme: theme === 'light' ? 'light' : 'dark',
     enabledApps,
-    activeWindow: validPreset === 'dynamic-island' ? 'code' : 'notes',
+    activeWindow: 'notes',
     topZ: 3,
     windows: defaultWindows(normalizedLang),
     mic: { muted: false },
-    dnd: false,
-    ghostMode: false,
     clipboard: {
       history: ['#539bf5', '(12+8)*3', 'reschedule'],
-      latest: '',
-      preview: null
+      latest: ''
     },
-    quickNotes: [],
     snapCard: null,
-    media: {
-      playing: false,
-      trackIndex: 0,
-      lyricIndex: 0,
-      download: { active: false, progress: 0, done: false, file: 'PieWheel-win-x64.zip' }
-    },
     focus: {
       active: false,
       remainingSec: 10,
@@ -236,11 +93,7 @@ export function createInitialState({ lang = 'vi', preset = 'suite', theme = 'dar
       label: '',
       sessionsDone: 0
     },
-    island: {
-      expanded: false,
-      tab: 'quick',
-      toast: null
-    },
+    hud: { toast: null },
     pet: {
       anim: 'idle',
       x: 68,
@@ -278,7 +131,7 @@ export function validatePluginSpec(spec) {
   if (!isPlainObject(spec)) {
     throw new TypeError('Invalid TRYME plugin spec: expected a plain object');
   }
-const RESERVED_BUILTIN_PLUGIN_IDS = new Set(['piewheel', 'dynamic-island', 'desktop-pet']);
+const RESERVED_BUILTIN_PLUGIN_IDS = new Set(['piewheel', 'hud', 'desktop-pet']);
 
   const id = spec.id;
   if (typeof id !== 'string' || id.length > 48 || !PLUGIN_ID_RE.test(id)) {
@@ -592,87 +445,42 @@ export function createTryMeKernel(options = {}) {
   }
 
   // ---------- System Services ----------
-  function toggleMic(source = 'island') {
+  function toggleMic(source = 'taskbar') {
     const muted = !state.mic.muted;
     setState(s => ({ ...s, mic: { muted } }), 'mic:toggle', { muted, source });
     return muted;
   }
 
-  function toggleDnd() {
-    const dnd = !state.dnd;
-    setState(s => ({ ...s, dnd }), 'system:dnd', { dnd });
-    return dnd;
-  }
-
-  function toggleGhostMode() {
-    const ghostMode = !state.ghostMode;
-    setState(s => ({ ...s, ghostMode }), 'system:ghost', { ghostMode });
-    return ghostMode;
-  }
-
   function copyToClipboard(text, { ignoreHistory = false, source = 'app' } = {}) {
     const clean = String(text || '').trim();
-    if (!clean) return null;
+    if (!clean) return false;
     if (ignoreHistory) {
       emit('clipboard:temp', { text: clean, source });
-      return null;
-    }
-    let preview = detectClipboardPreview(clean);
-    if (!preview && source === 'selection') {
-      preview = { kind: 'text', raw: clean, excerpt: clean.slice(0, 72) };
+      return false;
     }
     const history = [clean, ...state.clipboard.history.filter(x => x !== clean)].slice(0, 8);
-    setState(s => ({
-      ...s,
-      clipboard: { history, latest: clean, preview }
-    }), preview ? 'clipboard:preview' : 'clipboard:copy', { text: clean, preview, source });
-    return preview;
-  }
-
-  function clearClipboardPreview() {
-    if (!state.clipboard.preview) return;
-    setState(s => ({ ...s, clipboard: { ...s.clipboard, preview: null } }), 'clipboard:preview-dismiss', {});
+    setState(s => ({ ...s, clipboard: { history, latest: clean } }), 'clipboard:copy', { text: clean, source });
+    return true;
   }
 
   function showHudToast(message, kind = 'info') {
     setState(s => ({
       ...s,
-      island: { ...s.island, toast: { message: String(message), kind, id: Date.now() } }
-    }), 'island:toast', { message: String(message), kind });
+      hud: { toast: { message: String(message), kind, id: Date.now() } }
+    }), 'hud:toast', { message: String(message), kind });
   }
 
   function clearHudToast() {
-    if (!state.island.toast) return;
-    setState(s => ({ ...s, island: { ...s.island, toast: null } }), 'island:toast-clear', {});
-  }
-
-  function setIslandExpanded(expanded, tab) {
-    setState(s => ({
-      ...s,
-      island: { ...s.island, expanded: !!expanded, tab: tab || s.island.tab }
-    }), 'island:expand', { expanded: !!expanded, tab: tab || state.island.tab });
-  }
-
-  function submitQuickCapture(raw) {
-    const parsed = parseQuickCapture(raw);
-    if (!parsed) return null;
-    if (parsed.kind === 'timer') {
-      startFocus(parsed.seconds, parsed.label);
-      return parsed;
-    }
-    setState(s => ({
-      ...s,
-      quickNotes: [parsed.text, ...s.quickNotes].slice(0, 5)
-    }), 'island:note', { text: parsed.text });
-    return parsed;
+    if (!state.hud.toast) return;
+    setState(s => ({ ...s, hud: { toast: null } }), 'hud:toast-clear', {});
   }
 
   function triggerSnapLens(mode = 'ocr') {
-    const isl = t(state.lang).island;
+    const hud = t(state.lang).hud;
     const card = {
       mode,
       title: mode === 'color' ? '#539bf5 · GitHub Accent' : 'SnapLens OCR',
-      body: mode === 'color' ? isl.colorBody : isl.ocrBody
+      body: mode === 'color' ? hud.colorBody : hud.ocrBody
     };
     setState(s => ({ ...s, snapCard: card }), 'snaplens:capture', card);
     return card;
@@ -680,40 +488,6 @@ export function createTryMeKernel(options = {}) {
 
   function dismissSnapCard() {
     setState(s => ({ ...s, snapCard: null }), 'snaplens:dismiss', {});
-  }
-
-  // ---------- Media & Download Live Activity ----------
-  function toggleMediaPlay() {
-    const playing = !state.media.playing;
-    setState(s => ({
-      ...s,
-      media: { ...s.media, playing }
-    }), 'media:toggle', { playing });
-    return playing;
-  }
-
-  function advanceLyric() {
-    const track = DEMO_TRACKS[state.media.trackIndex] || DEMO_TRACKS[0];
-    const next = (state.media.lyricIndex + 1) % track.lyrics.length;
-    setState(s => ({ ...s, media: { ...s.media, lyricIndex: next } }), 'media:lyric', { index: next });
-  }
-
-  function startSampleDownload() {
-    setState(s => ({
-      ...s,
-      media: { ...s.media, download: { active: true, progress: 12, done: false, file: 'PieWheel-win-x64.zip' } }
-    }), 'download:start', {});
-  }
-
-  function stepSampleDownload(delta = 22) {
-    if (!state.media.download.active) return false;
-    const next = Math.min(100, state.media.download.progress + delta);
-    const done = next >= 100;
-    setState(s => ({
-      ...s,
-      media: { ...s.media, download: { ...s.media.download, progress: next, active: !done, done } }
-    }), done ? 'download:complete' : 'download:progress', { progress: next, done });
-    return done;
   }
 
   // ---------- Focus Timer & Desktop Pet ----------
@@ -1014,11 +788,8 @@ export function createTryMeKernel(options = {}) {
   const api = {
     on, off, emit, getState, setState,
     focusWindow, moveWindow, snapWindow, togglePinWindow, setWindowOpacity, setNotesText,
-    toggleMic, toggleDnd, toggleGhostMode,
-    copyToClipboard, clearClipboardPreview,
-    showHudToast, clearHudToast, setIslandExpanded, submitQuickCapture,
+    toggleMic, copyToClipboard, showHudToast, clearHudToast,
     triggerSnapLens, dismissSnapCard,
-    toggleMediaPlay, advanceLyric, startSampleDownload, stepSampleDownload,
     startFocus, tickFocus,
     interactPet, togglePetCosmetic, togglePetDecor, setPetRoomOpen, setPetPosition,
     setPreset, setTheme, toggleTheme, toggleAppEnabled, reset, markStepDone,

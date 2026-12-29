@@ -13,7 +13,7 @@ const MODULE_ORDER = [
   'src/i18n.js',
   'src/kernel.js',
   'src/plugins/piewheel.js',
-  'src/plugins/dynamic-island.js',
+  'src/plugins/hud.js',
   'src/plugins/desktop-pet.js',
   'src/storyboard.js',
   'src/ui/desktop-shell.js',
@@ -60,7 +60,7 @@ function buildBundle() {
     '',
     parts.join('\n\n'),
     '',
-    '  global.TryMe = { mountTryMe, createTryMeKernel, registerPlugin, listPlugins, validatePluginSpec, pieWheelPlugin, dynamicIslandPlugin, desktopPetPlugin, attachStoryboard, getQuestSteps };',
+    '  global.TryMe = { mountTryMe, createTryMeKernel, registerPlugin, listPlugins, validatePluginSpec, pieWheelPlugin, hudPlugin, desktopPetPlugin, attachStoryboard, getQuestSteps };',
     '})(typeof window !== "undefined" ? window : globalThis);',
     ''
   ].join('\n');

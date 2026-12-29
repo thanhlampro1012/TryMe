@@ -5,29 +5,17 @@ import {
   registerPlugin,
   listPlugins,
   validatePluginSpec,
-  safeEvaluateMath,
   stripVietnameseAccents,
-  transformText,
-  detectClipboardPreview,
-  parseQuickCapture
+  transformText
 } from '../src/kernel.js';
 import {
   registerPlugin as indexRegisterPlugin,
   listPlugins as indexListPlugins
 } from '../src/index.js';
 import { pieWheelPlugin, resolveSliceFromDelta, executePieAction } from '../src/plugins/piewheel.js';
-import { dynamicIslandPlugin } from '../src/plugins/dynamic-island.js';
+import { hudPlugin } from '../src/plugins/hud.js';
 import { desktopPetPlugin, PET_ANIMATIONS } from '../src/plugins/desktop-pet.js';
 import { attachStoryboard, getQuestSteps } from '../src/storyboard.js';
-
-test('safeEvaluateMath tính toán đúng và từ chối chuỗi không hợp lệ (không eval)', () => {
-  assert.equal(safeEvaluateMath('(12+8)*3'), 60);
-  assert.equal(safeEvaluateMath('100 / 4 - 5'), 20);
-  assert.equal(safeEvaluateMath('-5 + 12.5'), 7.5);
-  assert.equal(safeEvaluateMath('10 / 0'), null);
-  assert.equal(safeEvaluateMath('process.exit(1)'), null);
-  assert.equal(safeEvaluateMath('42'), null); // số đơn lẻ không phải phép tính
-});
 
 test('stripVietnameseAccents và transformText giữ cấu trúc chuẩn', () => {
   assert.equal(stripVietnameseAccents('Đổi chữ Tiếng Việt'), 'Doi chu Tieng Viet');
@@ -38,33 +26,20 @@ test('stripVietnameseAccents và transformText giữ cấu trúc chuẩn', () =>
   assert.equal(formatted.tool, 'PieWheel');
 });
 
-test('detectClipboardPreview nhận diện đủ HEX màu, biểu thức toán và từ tiếng Anh', () => {
-  assert.deepEqual(detectClipboardPreview('#539BF5'), { kind: 'color', raw: '#539BF5', hex: '#539bf5' });
-  assert.deepEqual(detectClipboardPreview('(12+8)*3'), { kind: 'math', raw: '(12+8)*3', value: '60' });
-  assert.deepEqual(detectClipboardPreview('reschedule'), { kind: 'translate', raw: 'reschedule', translated: 'đổi lịch hẹn' });
-  assert.equal(detectClipboardPreview('hello world'), null);
-});
-
-test('parseQuickCapture phân biệt hẹn giờ và ghi chú thường', () => {
-  assert.deepEqual(parseQuickCapture('10s Họp nhóm'), { kind: 'timer', seconds: 10, label: 'Họp nhóm' });
-  assert.deepEqual(parseQuickCapture('/t 2m Nghỉ mắt'), { kind: 'timer', seconds: 120, label: 'Nghỉ mắt' });
-  assert.deepEqual(parseQuickCapture('Mua cà phê'), { kind: 'note', text: 'Mua cà phê' });
-});
-
 test('PieWheel resolveSliceFromDelta trả về đúng 8 cánh và vùng hủy ở tâm', () => {
   assert.equal(resolveSliceFromDelta(0, 0), -1);
   assert.equal(resolveSliceFromDelta(10, 10), -1);
   assert.equal(resolveSliceFromDelta(0, -80), 0);  // 12h: pin
   assert.equal(resolveSliceFromDelta(80, 0), 2);   // 3h: snapRight
-  assert.equal(resolveSliceFromDelta(0, 80), 4);   // 6h: island
+  assert.equal(resolveSliceFromDelta(0, 80), 4);   // 6h: notes
   assert.equal(resolveSliceFromDelta(-80, 0), 6);  // 9h: snapLeft
 });
 
-test('Tương tác chéo 3 ứng dụng: PieWheel → Dynamic Island → Desktop Pet và hoàn thành Storyboard Suite', () => {
+test('Tương tác chéo 2 ứng dụng: PieWheel → Desktop Pet và hoàn thành Storyboard Suite', () => {
   const events = [];
   const kernel = createTryMeKernel({ lang: 'vi', preset: 'suite' });
   const pie = kernel.registerPlugin(pieWheelPlugin);
-  const island = kernel.registerPlugin(dynamicIslandPlugin);
+  const hud = kernel.registerPlugin(hudPlugin);
   const pet = kernel.registerPlugin(desktopPetPlugin);
   const story = attachStoryboard(kernel, { onTelemetry: (name, detail) => events.push({ name, detail }) });
 
@@ -75,23 +50,31 @@ test('Tương tác chéo 3 ứng dụng: PieWheel → Dynamic Island → Desktop
     pie.commit('snapLeft', 0);
     assert.equal(kernel.getState().wheel.open, false);
     assert.equal(kernel.getState().windows.notes.snap, 'left');
-    assert.match(kernel.getState().island.toast?.message || '', /nửa trái/i);
+    assert.match(kernel.getState().hud.toast?.message || '', /nửa trái/i);
 
-    // Bước 2: PieWheel gọi chip Tắt Mic → đồng bộ trạng thái sang Dynamic Island
+    // Bước 2: PieWheel gọi chip Tắt Mic → đổi trạng thái Mic và báo trên HUD
     executePieAction(kernel, 'context', 0);
     assert.equal(kernel.getState().mic.muted, true);
-    assert.match(kernel.getState().island.toast?.message || '', /Microphone/i);
+    assert.match(kernel.getState().hud.toast?.message || '', /Microphone/i);
 
-    // Text Tools bỏ qua lịch sử clipboard (đúng giao thức PieWheel <-> Island)
+    // Text Tools bỏ qua lịch sử clipboard 
     const prevHistoryLen = kernel.getState().clipboard.history.length;
     executePieAction(kernel, 'textTools', 0);
     assert.equal(kernel.getState().clipboard.history.length, prevHistoryLen);
     assert.equal(kernel.getState().windows.notes.text, kernel.getState().windows.notes.text.toUpperCase());
 
-    // Bước 3: Sao chép mã màu kích hoạt Clipboard Mini Preview
-    const preview = kernel.copyToClipboard('#539bf5');
-    assert.equal(preview?.kind, 'color');
-    assert.equal(kernel.getState().clipboard.preview?.hex, '#539bf5');
+    // Bước 3: Sao chép ghi vào lịch sử và báo trên HUD
+    assert.equal(kernel.copyToClipboard('#abcdef'), true);
+    assert.equal(kernel.getState().clipboard.history[0], '#abcdef');
+    assert.match(kernel.getState().hud.toast?.message || '', /#abcdef/);
+
+    // Cánh Lịch sử và Ghi chú đều có phản hồi nhìn thấy được
+    executePieAction(kernel, 'history', 0);
+    assert.match(kernel.getState().hud.toast?.message || '', /Clipboard: #abcdef/);
+    kernel.focusWindow('code');
+    executePieAction(kernel, 'notes', 0);
+    assert.equal(kernel.getState().activeWindow, 'notes');
+    assert.match(kernel.getState().hud.toast?.message || '', /Ghi chú/);
 
     // Bước 4: Tương tác Desktop Pet và hoàn thành phiên tập trung 10s
     const startCoins = kernel.getState().pet.coins;
@@ -113,7 +96,7 @@ test('Tương tác chéo 3 ứng dụng: PieWheel → Dynamic Island → Desktop
     assert.equal(unlockRes.unlockedNow, true);
     assert.equal(kernel.getState().pet.equipped.neck, 'scarf-warm');
 
-    // Xác minh Storyboard Suite hoàn thành đủ 4/4 bước & phát sự kiện tryme-complete
+    // Xác minh Storyboard Suite hoàn thành đủ 3/3 bước & phát sự kiện tryme-complete
     const steps = getQuestSteps(kernel.getState());
     assert.equal(steps.every(s => s.done), true);
     assert.ok(events.some(e => e.name === 'tryme-start'));
@@ -127,7 +110,7 @@ test('Tương tác chéo 3 ứng dụng: PieWheel → Dynamic Island → Desktop
     assert.equal(startsAfter, startsBefore + 1);
   } finally {
     story.dispose();
-    island.dispose();
+    hud.dispose();
     pet.dispose();
   }
 });
@@ -136,6 +119,9 @@ test('Preset không hợp lệ tự fallback về suite, setTheme an toàn, kéo
   const kernel = createTryMeKernel({ lang: 'en', preset: 'does-not-exist' });
   assert.equal(kernel.getState().preset, 'suite');
   kernel.setPreset('bogus-preset');
+  assert.equal(kernel.getState().preset, 'suite');
+  // Link cũ ?app=dynamic-island vẫn mở được, về Trọn bộ
+  kernel.setPreset('dynamic-island');
   assert.equal(kernel.getState().preset, 'suite');
 
   kernel.setTheme('light');
@@ -197,7 +183,7 @@ test('SDK registerPlugin: đăng ký hợp lệ, từ chối schema lỗi, chặ
     manifest: {
       name: 'Quick Word Count',
       version: '1.0.0',
-      summary: 'Đếm số từ trong Ghi chú và đẩy toast lên Dynamic Island'
+      summary: 'Đếm số từ trong Ghi chú và hiện toast'
     },
     mount(ctx) {
       mountCount++;
@@ -222,7 +208,7 @@ test('SDK registerPlugin: đăng ký hợp lệ, từ chối schema lỗi, chặ
     // Chạy action của plugin bên thứ ba trên kernel
     const count = liveKernel.runPluginAction('quick-word-count', 'countWords', { text: 'Một hai ba bốn' });
     assert.equal(count, 4);
-    assert.match(liveKernel.getState().island.toast?.message || '', /Đếm từ: 4/);
+    assert.match(liveKernel.getState().hud.toast?.message || '', /Đếm từ: 4/);
 
     // Scoped ctx.on nhận sự kiện khi còn đăng ký
     liveKernel.setNotesText('Thử nghiệm plugin');
@@ -271,7 +257,7 @@ test('SDK registerPlugin: đăng ký hợp lệ, từ chối schema lỗi, chặ
     assert.equal(liveKernel.listPlugins().some(p => p.id === 'quick-word-count'), false);
     assert.throws(() => liveKernel.runPluginAction('quick-word-count', 'countWords'), /not registered/i);
 
-    // Chặn plugin bên thứ ba cướp ID built-in (piewheel / dynamic-island / desktop-pet)
+    // Chặn plugin bên thứ ba cướp ID built-in (piewheel / hud / desktop-pet)
     assert.throws(() => registerPlugin({
       id: 'piewheel',
       manifest: { name: 'Fake Pie', version: '1.0.0', summary: 'Không được phép ghi đè core' },
@@ -284,25 +270,5 @@ test('SDK registerPlugin: đăng ký hợp lệ, từ chối schema lỗi, chặ
   } finally {
     unreg();
     liveKernel.dispose();
-  }
-});
-
-test('Selection-to-Island: bôi đen văn bản đẩy vào Clipboard Preview + toast xác nhận mà không phá detectClipboardPreview', () => {
-  const kernel = createTryMeKernel({ lang: 'vi', preset: 'suite' });
-  const island = kernel.registerPlugin(dynamicIslandPlugin);
-  try {
-    const prevText = kernel.copyToClipboard('PieWheel trên Windows 11', { source: 'selection' });
-    assert.equal(prevText?.kind, 'text');
-    assert.equal(kernel.getState().clipboard.preview?.raw, 'PieWheel trên Windows 11');
-    assert.match(kernel.getState().island.toast?.message || '', /Dynamic Island Clipboard/i);
-
-    // Chọn mã màu vẫn nâng cấp sang preview màu + giữ toast xác nhận
-    const prevColor = kernel.copyToClipboard('#539bf5', { source: 'selection' });
-    assert.equal(prevColor?.kind, 'color');
-    assert.equal(kernel.getState().clipboard.preview?.hex, '#539bf5');
-    assert.match(kernel.getState().island.toast?.message || '', /#539bf5/);
-  } finally {
-    island.dispose();
-    kernel.dispose();
   }
 });

@@ -1,6 +1,6 @@
 // TRYME Virtual Windows 11 Desktop Shell UI — tuân thủ CSP chặt (0 style inline, 0 script inline).
 import { t, svgIcon } from '../i18n.js';
-import { COSMETIC_CATALOG, DECOR_CATALOG, DEMO_TRACKS } from '../kernel.js';
+import { COSMETIC_CATALOG, DECOR_CATALOG } from '../kernel.js';
 import { PIE_SLICES, resolveSliceFromDelta } from '../plugins/piewheel.js';
 import { PET_ANIMATIONS, renderPetSprite } from '../plugins/desktop-pet.js';
 import { getQuestSteps } from '../storyboard.js';
@@ -119,7 +119,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
 
   const uid = ++shellSeq;
   const notesId = `tm-notes-input-${uid}`;
-  const captureId = `tm-capture-in-${uid}`;
   const winTitleId = id => `tm-win-title-${id}-${uid}`;
 
   const root = document.createElement('div');
@@ -160,21 +159,8 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
         <div class="tm-desktop" tabindex="0" role="region" aria-label="Virtual Windows Desktop">
           <div class="tm-wallpaper" aria-hidden="true"></div>
 
-          <!-- Dynamic Island Windows (GitHub Dark Dimmed) -->
-          <div class="tm-island-anchor">
-            <div class="tm-island" role="region" aria-label="Dynamic Island Windows">
-              <div class="tm-island-pill">
-                <button type="button" class="tm-island-mic" data-action="toggle-mic" aria-pressed="false"></button>
-                <button type="button" class="tm-island-center" data-action="toggle-island" aria-expanded="false"></button>
-                <span class="tm-island-badge" aria-hidden="true"></span>
-              </div>
-              <div class="tm-clip-preview" hidden></div>
-              <div class="tm-island-drawer" hidden></div>
-            </div>
-          </div>
-
-          <!-- HUD Toast độc lập: vẫn hiện ở preset 1 ứng dụng và không đẩy ngăn kéo Island bị nhảy dòng -->
-          <div class="tm-island-toast tm-hud-toast" role="status" aria-live="polite" hidden></div>
+          <!-- HUD Toast: thông báo ngắn ở cạnh trên -->
+          <div class="tm-hud-toast" role="status" aria-live="polite" hidden></div>
 
           <p class="tm-mobile-hint"></p>
 
@@ -231,34 +217,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
                 </div>
               </div>
             </article>
-
-            <article class="tm-win" data-win="media" role="region" aria-labelledby="${winTitleId('media')}">
-              <header class="tm-win-bar" data-drag-win="media">
-                <span class="tm-win-title">${svgIcon('music')}<strong id="${winTitleId('media')}" class="tm-win-title-text"></strong><span class="tm-pin-badge" hidden>PIN</span><span class="tm-win-state-badge" hidden></span></span>
-                <div class="tm-win-controls">
-                  <button type="button" class="tm-wc" data-win-act="snap-left" data-win="media">${svgIcon('snapLeft')}</button>
-                  <button type="button" class="tm-wc" data-win-act="snap-right" data-win="media">${svgIcon('snapRight')}</button>
-                  <button type="button" class="tm-wc" data-win-act="maximize" data-win="media">${svgIcon('maximize')}</button>
-                  <button type="button" class="tm-wc" data-win-act="pin" data-win="media">${svgIcon('pin')}</button>
-                </div>
-              </header>
-              <div class="tm-win-body tm-media-body">
-                <p class="tm-win-helper tm-media-helper"></p>
-                <div class="tm-media-row">
-                  <button type="button" class="tm-chip tm-chip-primary" data-action="toggle-media"></button>
-                  <button type="button" class="tm-chip" data-action="start-download"></button>
-                </div>
-                <div class="tm-dl-bar" hidden><div class="tm-dl-fill"></div></div>
-                <p class="tm-lyric-line"></p>
-              </div>
-            </article>
-          </div>
-
-          <!-- Nút nổi đẩy văn bản bôi đen sang Dynamic Island Clipboard Preview -->
-          <div class="tm-sel-pop" hidden role="toolbar" aria-label="Send selection to Dynamic Island">
-            <button type="button" class="tm-sel-pop-btn" data-action="send-selection-island">
-              ${svgIcon('island')}<span></span>
-            </button>
           </div>
 
           <!-- Thẻ ghim SnapLens OCR nổi -->
@@ -306,7 +264,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
             <div class="tm-tb-center">
               <button type="button" class="tm-tb-btn" data-focus-win="notes" aria-label="Notes">${svgIcon('note')}</button>
               <button type="button" class="tm-tb-btn" data-focus-win="code" aria-label="Code">${svgIcon('code')}</button>
-              <button type="button" class="tm-tb-btn" data-focus-win="media" aria-label="Media">${svgIcon('music')}</button>
               <button type="button" class="tm-tb-btn tm-tb-wheel" data-action="open-wheel" aria-label="PieWheel">${svgIcon('wheel')}</button>
               <button type="button" class="tm-tb-btn tm-tb-pet" data-action="toggle-pet-dock" aria-label="Desktop Pet">${svgIcon('heart')}</button>
             </div>
@@ -350,19 +307,10 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
   const tbPetBtn = q('.tm-tb-pet');
   const themeBtn = q('[data-action="toggle-theme"]');
   const resetBtn = q('[data-action="reset-sandbox"]');
-  const islandAnchor = q('.tm-island-anchor');
-  const islandEl = q('.tm-island');
-  const islandMicBtn = q('.tm-island-mic');
-  const islandCenterBtn = q('.tm-island-center');
-  const islandBadgeEl = q('.tm-island-badge');
-  const islandToastEl = q('.tm-hud-toast');
+  const hudToastEl = q('.tm-hud-toast');
   const mobileHintEl = q('.tm-mobile-hint');
-  const clipPreviewEl = q('.tm-clip-preview');
-  const islandDrawerEl = q('.tm-island-drawer');
   const notesLabelEl = q('.tm-notes-label');
   const notesInput = q(`#${notesId}`);
-  const selPopEl = q('.tm-sel-pop');
-  const selPopBtn = q('.tm-sel-pop-btn');
   const snapCardEl = q('.tm-snap-card');
   const petRoomEl = q('.tm-pet-room');
   const wheelLayer = q('.tm-wheel-layer');
@@ -408,15 +356,10 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
   let activeSubChoice = null;
   let suppressNextWheelClick = false;
   let suppressClickTimer = null;
-  let selInspectTimer = null;
-  let pendingSelectionText = '';
   let dragWinState = null;
   let wheelReturnFocusEl = null;
   let wheelWasOpen = false;
   let lastSlicePointerType = 'mouse';
-  let drawerRenderedTab = '';
-  let drawerRenderedLang = '';
-  let drawerClipKey = '';
   let petFrame = 0;
   let petLastFrameAt = 0;
   let petWalkX = kernel.getState().pet.x;
@@ -443,11 +386,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
   const copyTimers = new Map();
   const winEls = new Map(Array.from(qa('.tm-win'), el => [el.dataset.win, el]));
   const tbWinBtns = new Map(Array.from(qa('[data-focus-win]'), el => [el.dataset.focusWin, el]));
-  const playBtnEl = q('[data-action="toggle-media"]');
-  const dlBtnEl = q('[data-action="start-download"]');
-  const dlBarEl = q('.tm-dl-bar');
-  const dlFillEl = q('.tm-dl-fill');
-  const lyricLineEl = q('.tm-lyric-line');
 
   function updatePetDockEdge() {
     petDockEl.dataset.edge = petWalkX < 28 ? 'left' : petWalkX > 72 ? 'right' : 'center';
@@ -573,204 +511,20 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
   function renderPresets(state) {
     if (lastLang === state.lang && lastPreset === state.preset && presetsEl.childElementCount) return;
     const str = t(state.lang);
-    const keys = ['suite', 'piewheel', 'dynamic-island', 'desktop-pet'];
+    const keys = ['suite', 'piewheel', 'desktop-pet'];
     presetsEl.innerHTML = keys.map(k => {
       const active = state.preset === k;
       return `<button type="button" role="tab" class="tm-preset-tab${active ? ' is-active' : ''}" aria-selected="${active}" data-preset="${k}">${esc(str.apps[k].label)}</button>`;
     }).join('');
   }
 
-  function renderIslandToastOnly(state) {
-    if (state.island.toast) {
-      islandToastEl.hidden = false;
-      islandToastEl.dataset.kind = state.island.toast.kind || 'info';
-      islandToastEl.textContent = state.island.toast.message;
-    } else {
-      islandToastEl.hidden = true;
+  function renderHudToast(state) {
+    const toast = state.hud.toast;
+    hudToastEl.hidden = !toast;
+    if (toast) {
+      hudToastEl.dataset.kind = toast.kind || 'info';
+      hudToastEl.textContent = toast.message;
     }
-  }
-
-  function renderIslandPillOnly(state) {
-    if (!state.enabledApps['dynamic-island']) return;
-    const str = t(state.lang);
-    let centerHtml = '';
-    let badgeText = '';
-    if (state.focus.active) {
-      centerHtml = `${svgIcon('clock')}<span>${esc(state.focus.label || str.controls.focusRunning)}</span>`;
-      badgeText = fmtCountdown(state.focus.remainingSec);
-    } else if (state.media.download.active) {
-      centerHtml = `${svgIcon('download')}<span>${esc(state.media.download.file)}</span>`;
-      badgeText = `${state.media.download.progress}%`;
-    } else if (state.media.playing) {
-      const track = DEMO_TRACKS[state.media.trackIndex] || DEMO_TRACKS[0];
-      const lyrics = state.lang === 'en' ? track.lyricsEn : track.lyrics;
-      centerHtml = `${svgIcon('music')}<span class="tm-island-lyric">${esc(lyrics[state.media.lyricIndex])}</span>`;
-      badgeText = 'LIVE';
-    } else {
-      centerHtml = `${svgIcon('island')}<span>${esc(str.island.ready)}</span>`;
-      badgeText = state.mic.muted ? 'MUTE' : (state.ghostMode ? 'GHOST' : (state.dnd ? 'DND' : 'WIN'));
-    }
-    islandCenterBtn.setAttribute('aria-expanded', String(state.island.expanded));
-    islandCenterBtn.innerHTML = centerHtml;
-    islandBadgeEl.textContent = badgeText;
-  }
-
-  function patchIslandDrawerInPlace(state, str, tab) {
-    if (tab === 'quick') {
-      const micPill = islandDrawerEl.querySelector('[data-action="toggle-mic"]');
-      if (micPill) {
-        micPill.classList.toggle('is-on', state.mic.muted);
-        micPill.setAttribute('aria-pressed', String(state.mic.muted));
-        micPill.innerHTML = `${svgIcon(state.mic.muted ? 'micOff' : 'mic')}<span>${esc(state.mic.muted ? str.controls.micOff : str.controls.micOn)}</span>`;
-      }
-      const dndPill = islandDrawerEl.querySelector('[data-action="toggle-dnd"]');
-      if (dndPill) {
-        dndPill.classList.toggle('is-on', state.dnd);
-        dndPill.setAttribute('aria-pressed', String(state.dnd));
-      }
-      const ghostPill = islandDrawerEl.querySelector('[data-action="toggle-ghost"]');
-      if (ghostPill) {
-        ghostPill.classList.toggle('is-on', state.ghostMode);
-        ghostPill.setAttribute('aria-pressed', String(state.ghostMode));
-      }
-      const bodyEl = islandDrawerEl.querySelector('.tm-isl-body');
-      let logEl = islandDrawerEl.querySelector('.tm-note-log');
-      if (state.quickNotes.length) {
-        if (!logEl && bodyEl) {
-          logEl = document.createElement('ul');
-          logEl.className = 'tm-note-log';
-          bodyEl.appendChild(logEl);
-        }
-        if (logEl) logEl.innerHTML = state.quickNotes.map(n => `<li>${esc(n)}</li>`).join('');
-      } else if (logEl) {
-        logEl.remove();
-      }
-      return;
-    }
-    if (tab === 'clip') {
-      const nextKey = state.clipboard.history.join('\x1f');
-      if (nextKey !== drawerClipKey) {
-        drawerClipKey = nextKey;
-        const listEl = islandDrawerEl.querySelector('.tm-clip-list');
-        if (listEl) {
-          listEl.innerHTML = state.clipboard.history.map(item =>
-            `<button type="button" class="tm-clip-item" data-copy="${esc(item)}"><code>${esc(item)}</code><span>${esc(str.controls.copy)}</span></button>`
-          ).join('');
-        }
-      }
-      return;
-    }
-    const track = DEMO_TRACKS[state.media.trackIndex] || DEMO_TRACKS[0];
-    const lyrics = state.lang === 'en' ? track.lyricsEn : track.lyrics;
-    const btn = islandDrawerEl.querySelector('[data-action="toggle-media"]');
-    if (btn) btn.innerHTML = `${svgIcon(state.media.playing ? 'pause' : 'play')}<span>${esc(state.media.playing ? str.controls.pause : str.controls.play)}</span>`;
-    const box = islandDrawerEl.querySelector('.tm-isl-lyric-box');
-    if (box) box.textContent = lyrics[state.media.lyricIndex];
-  }
-
-  function renderIsland(state) {
-    const str = t(state.lang);
-    const enabled = state.enabledApps['dynamic-island'];
-    desktopEl.dataset.islandEnabled = String(enabled);
-    desktopEl.dataset.islandOpen = String(Boolean(enabled && state.island.expanded));
-    islandAnchor.hidden = !enabled;
-    // HUD toast luôn cập nhật kể cả khi preset chỉ bật PieWheel hoặc Desktop Pet.
-    renderIslandToastOnly(state);
-    if (!enabled) {
-      drawerRenderedTab = '';
-      return;
-    }
-
-    islandEl.classList.toggle('is-ghost', state.ghostMode);
-    islandEl.classList.toggle('is-expanded', state.island.expanded);
-    islandEl.classList.toggle('is-mic-muted', state.mic.muted);
-
-    islandMicBtn.setAttribute('aria-pressed', String(state.mic.muted));
-    islandMicBtn.setAttribute('aria-label', state.mic.muted ? str.controls.micOff : str.controls.micOn);
-    islandMicBtn.setAttribute('title', state.mic.muted ? str.controls.micOff : str.controls.micOn);
-    islandMicBtn.innerHTML = `${svgIcon(state.mic.muted ? 'micOff' : 'mic')}<span class="tm-mic-dot"></span>`;
-
-    // Trung tâm viên thuốc ưu tiên: Tập trung > Tải tệp > Nhạc + Lyrics > Sẵn sàng.
-    renderIslandPillOnly(state);
-
-    // Clipboard Mini Preview.
-    const prev = state.clipboard.preview;
-    if (prev && !state.island.expanded) {
-      clipPreviewEl.hidden = false;
-      if (prev.kind === 'color') {
-        clipPreviewEl.innerHTML = `
-          <span class="tm-prev-swatch"></span>
-          <div class="tm-prev-info"><small>${esc(str.island.colorLabel)}</small><strong>${esc(prev.hex)}</strong></div>
-          <button type="button" class="tm-mini-btn" data-action="dismiss-preview">${esc(str.controls.close)}</button>`;
-        const sw = clipPreviewEl.querySelector('.tm-prev-swatch');
-        if (sw) sw.style.setProperty('--swatch', prev.hex);
-      } else if (prev.kind === 'math') {
-        clipPreviewEl.innerHTML = `
-          <div class="tm-prev-info"><small>${esc(str.island.mathLabel)}</small><strong>${esc(prev.raw)} = ${esc(prev.value)}</strong></div>
-          <button type="button" class="tm-mini-btn" data-copy-result="${esc(prev.value)}">${esc(str.controls.copy)}</button>`;
-      } else if (prev.kind === 'translate') {
-        clipPreviewEl.innerHTML = `
-          <div class="tm-prev-info"><small>${esc(str.island.translateLabel)}</small><strong>${esc(prev.raw)} → ${esc(prev.translated)}</strong></div>
-          <button type="button" class="tm-mini-btn" data-action="dismiss-preview">${esc(str.controls.close)}</button>`;
-      } else if (prev.kind === 'text') {
-        clipPreviewEl.innerHTML = `
-          <div class="tm-prev-info"><small>${esc(str.island.selectionLabel)}</small><strong>${esc(prev.excerpt || prev.raw)}</strong></div>
-          <button type="button" class="tm-mini-btn" data-action="dismiss-preview">${esc(str.controls.close)}</button>`;
-      }
-    } else {
-      clipPreviewEl.hidden = true;
-    }
-
-    // Ngăn kéo mở rộng Dynamic Island (3 tab: Nhanh / Clipboard / Nhạc) — vá tại chỗ để không làm đứt bộ gõ IME.
-    islandDrawerEl.hidden = !state.island.expanded;
-    if (!state.island.expanded) {
-      drawerRenderedTab = '';
-      return;
-    }
-
-    const tab = state.island.tab || 'quick';
-    if (drawerRenderedTab === tab && drawerRenderedLang === state.lang && islandDrawerEl.childElementCount) {
-      patchIslandDrawerInPlace(state, str, tab);
-      return;
-    }
-
-    const tabsHtml = ['quick', 'clip', 'music'].map(k =>
-      `<button type="button" role="tab" aria-selected="${tab === k}" class="tm-isl-tab${tab === k ? ' is-active' : ''}" data-island-tab="${k}">${esc(str.island.tabs[k])}</button>`
-    ).join('');
-
-    let bodyHtml = '';
-    if (tab === 'quick') {
-      bodyHtml = `
-        <div class="tm-toggles-grid">
-          <button type="button" class="tm-toggle-pill${state.mic.muted ? ' is-on' : ''}" aria-pressed="${state.mic.muted}" data-action="toggle-mic">${svgIcon(state.mic.muted ? 'micOff' : 'mic')}<span>${esc(state.mic.muted ? str.controls.micOff : str.controls.micOn)}</span></button>
-          <button type="button" class="tm-toggle-pill${state.dnd ? ' is-on' : ''}" aria-pressed="${state.dnd}" data-action="toggle-dnd">${svgIcon('bellOff')}<span>DND</span></button>
-          <button type="button" class="tm-toggle-pill" data-action="island-snaplens">${svgIcon('lens')}<span>SnapLens</span></button>
-          <button type="button" class="tm-toggle-pill${state.ghostMode ? ' is-on' : ''}" aria-pressed="${state.ghostMode}" data-action="toggle-ghost">${svgIcon('eyeOff')}<span>Ghost</span></button>
-        </div>
-        <form class="tm-capture-form" data-action="quick-capture">
-          <label class="tm-sr-only" for="${captureId}">${esc(str.island.captureTitle)}</label>
-          <input id="${captureId}" class="tm-capture-in" type="text" maxlength="100" placeholder="${esc(str.controls.quickNotePlaceholder)}">
-          <button type="submit" class="tm-mini-btn tm-mini-accent">${esc(str.controls.quickNoteSend)}</button>
-        </form>
-        ${state.quickNotes.length ? `<ul class="tm-note-log">${state.quickNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`;
-    } else if (tab === 'clip') {
-      drawerClipKey = state.clipboard.history.join('\x1f');
-      bodyHtml = `<div class="tm-clip-list">${state.clipboard.history.map(item =>
-        `<button type="button" class="tm-clip-item" data-copy="${esc(item)}"><code>${esc(item)}</code><span>${esc(str.controls.copy)}</span></button>`
-      ).join('')}</div>`;
-    } else {
-      const track = DEMO_TRACKS[state.media.trackIndex] || DEMO_TRACKS[0];
-      const lyrics = state.lang === 'en' ? track.lyricsEn : track.lyrics;
-      bodyHtml = `
-        <div class="tm-isl-music">
-          <div><strong>${esc(track.title)}</strong><small>${esc(track.artist)}</small></div>
-          <button type="button" class="tm-mini-btn tm-mini-accent" data-action="toggle-media">${svgIcon(state.media.playing ? 'pause' : 'play')}<span>${esc(state.media.playing ? str.controls.pause : str.controls.play)}</span></button>
-        </div>
-        <p class="tm-isl-lyric-box">${esc(lyrics[state.media.lyricIndex])}</p>`;
-    }
-    islandDrawerEl.innerHTML = `<div class="tm-isl-tabs" role="tablist">${tabsHtml}</div><div class="tm-isl-body">${bodyHtml}</div>`;
-    drawerRenderedTab = tab;
-    drawerRenderedLang = state.lang;
   }
 
   function updateWindowStateBadge(el, w, str) {
@@ -833,19 +587,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     }
     q('.tm-notes-helper').textContent = str.windows.notes.helper;
     q('.tm-code-helper').textContent = str.windows.code.helper;
-    q('.tm-media-helper').textContent = str.windows.media.helper;
-
-    // Nút media & thanh tiến trình tải giả lập.
-    playBtnEl.innerHTML = `${svgIcon(state.media.playing ? 'pause' : 'play')}<span>${esc(state.media.playing ? str.controls.pause : str.controls.play)}</span>`;
-    const dl = state.media.download;
-    dlBtnEl.disabled = dl.active;
-    dlBtnEl.innerHTML = `${svgIcon('download')}<span>${esc(dl.active ? `${str.controls.downloading} ${dl.progress}%` : dl.done ? str.controls.downloadDone : str.controls.startDownload)}</span>`;
-    dlBarEl.hidden = !dl.active && !dl.done;
-    dlFillEl.style.setProperty('--dl-pct', `${dl.progress}%`);
-
-    const track = DEMO_TRACKS[state.media.trackIndex] || DEMO_TRACKS[0];
-    const lyrics = state.lang === 'en' ? track.lyricsEn : track.lyrics;
-    lyricLineEl.textContent = state.media.playing ? lyrics[state.media.lyricIndex] : `${track.title} · ${track.artist}`;
 
     // Thanh tác vụ làm nổi cửa sổ đang chọn & nhãn song ngữ.
     for (const [id, btn] of tbWinBtns) {
@@ -978,7 +719,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       return;
     }
 
-    hideSelectionPop();
     if (!wheelWasOpen) {
       wheelWasOpen = true;
       resetWheelRay();
@@ -1050,7 +790,7 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
         compareRenderedKey = renderKey;
         const cmp = str.compare;
         const primarySlug = state.preset === 'suite'
-          ? (['piewheel', 'dynamic-island', 'desktop-pet'].find(k => downloads[k]?.downloadUrl) || 'piewheel')
+          ? (['piewheel', 'desktop-pet'].find(k => downloads[k]?.downloadUrl) || 'piewheel')
           : state.preset;
         const info = downloads[primarySlug] || {};
         const href = safeHref(info.downloadUrl || info.pageUrl || info.repoUrl || '#');
@@ -1084,7 +824,7 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     const ctaKey = `${state.lang}|${state.preset}`;
     if (ctaKey !== lastCtaKey) {
       lastCtaKey = ctaKey;
-      const cardKeys = state.preset === 'suite' ? ['piewheel', 'dynamic-island', 'desktop-pet'] : [state.preset];
+      const cardKeys = state.preset === 'suite' ? ['piewheel', 'desktop-pet'] : [state.preset];
       const itemsHtml = cardKeys.map(slug => {
         const info = downloads[slug] || {};
         const name = info.name || str.apps[slug]?.short || slug;
@@ -1129,9 +869,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       resetBtn.setAttribute('aria-label', str.controls.resetSandbox);
       resetBtn.setAttribute('title', str.controls.resetSandbox);
       mobileHintEl.textContent = str.controls.mobileHint;
-      selPopEl.setAttribute('aria-label', str.controls.sendToIslandAria);
-      selPopBtn.setAttribute('aria-label', str.controls.sendToIslandAria);
-      selPopBtn.querySelector('span').textContent = str.controls.sendToIsland;
       const modeKeys = ['upper', 'lower', 'ascii', 'json'];
       qa('[data-text-mode]').forEach(btn => {
         const i = modeKeys.indexOf(btn.dataset.textMode);
@@ -1153,7 +890,7 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     const state = kernel.getState();
     renderChrome(state);
     renderPresets(state);
-    renderIsland(state);
+    renderHudToast(state);
     renderWindows(state);
     renderPetUi(state);
     renderWheel(state);
@@ -1167,19 +904,13 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
   clockEl.textContent = fmtClock(new Date());
   renderAll();
 
-  // ---------- Đồng hồ, Focus Timer, Tải mẫu, Lyrics & Hoạt ảnh Desktop Pet ----------
+  // ---------- Đồng hồ, Focus Timer & Hoạt ảnh Desktop Pet ----------
   const secInterval = setInterval(() => {
     if (document.hidden) return;
     clockEl.textContent = fmtClock(new Date());
     const st = kernel.getState();
     if (st.focus.active) kernel.tickFocus();
-    if (st.media.download.active) kernel.stepSampleDownload(24);
   }, 1000);
-
-  const lyricInterval = setInterval(() => {
-    if (document.hidden) return;
-    if (kernel.getState().media.playing) kernel.advanceLyric();
-  }, 3600);
 
   function stopPetLoop() {
     if (rafId) {
@@ -1316,88 +1047,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     dragWinState = null;
   }
 
-  function hideSelectionPop() {
-    pendingSelectionText = '';
-    if (selPopEl) selPopEl.hidden = true;
-  }
-
-  function positionSelectionPop(anchorClientX, anchorClientY, fallbackRect) {
-    selPopEl.hidden = false;
-    const dRect = desktopEl.getBoundingClientRect();
-    if (!dRect.width || !dRect.height) return;
-    const popW = selPopEl.offsetWidth || 156;
-    const popH = selPopEl.offsetHeight || 36;
-    let x = anchorClientX - dRect.left - popW / 2;
-    let y = anchorClientY - dRect.top - popH - 10;
-    if (y < 52 && fallbackRect) {
-      y = fallbackRect.bottom - dRect.top + 8;
-    }
-    const maxX = Math.max(8, dRect.width - popW - 8);
-    const maxY = Math.max(52, dRect.height - popH - 56);
-    x = Math.max(8, Math.min(maxX, x));
-    y = Math.max(52, Math.min(maxY, y));
-    selPopEl.style.setProperty('--sel-x', `${Math.round(x)}px`);
-    selPopEl.style.setProperty('--sel-y', `${Math.round(y)}px`);
-  }
-
-  function isSelectableWinBody(node) {
-    const el = node && (node.nodeType === 1 ? node : node.parentElement);
-    if (!el || !root.contains(el)) return false;
-    if (el.closest('button, a')) return false;
-    return Boolean(el.closest('[data-win="notes"] .tm-win-body, [data-win="code"] .tm-win-body'));
-  }
-
-  function inspectTextSelection(e) {
-    const st = kernel.getState();
-    if (st.wheel.open || !st.enabledApps['dynamic-island']) {
-      hideSelectionPop();
-      return;
-    }
-    // 1. Bôi đen văn bản trực tiếp trong ô textarea Ghi chú.
-    if (document.activeElement && selPopEl.contains(document.activeElement) && pendingSelectionText) {
-      return;
-    }
-
-    const start = notesInput.selectionStart || 0;
-    const end = notesInput.selectionEnd || 0;
-    const notesHasSel = end > start && (document.activeElement === notesInput || (e && e.target === notesInput));
-    if (notesHasSel) {
-      const raw = notesInput.value.slice(start, end).trim();
-      if (raw.length >= 2) {
-        pendingSelectionText = raw.slice(0, 160);
-        const nRect = notesInput.getBoundingClientRect();
-        const usePtr = Boolean(
-          e && typeof e.clientX === 'number' &&
-          e.clientX >= nRect.left && e.clientX <= nRect.right &&
-          e.clientY >= nRect.top && e.clientY <= nRect.bottom
-        );
-        const ax = usePtr ? e.clientX : (nRect.left + nRect.width / 2);
-        const ay = usePtr ? e.clientY : (nRect.top + 24);
-        positionSelectionPop(ax, ay, nRect);
-        return;
-      }
-    }
-
-    // 2. Bôi đen văn bản DOM trong cửa sổ Ghi chú hoặc Trình soạn Code.
-    const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null;
-    if (sel && !sel.isCollapsed && sel.rangeCount > 0) {
-      if (isSelectableWinBody(sel.anchorNode) && isSelectableWinBody(sel.focusNode)) {
-        const raw = sel.toString().trim();
-        if (raw.length >= 2) {
-          const range = sel.getRangeAt(0);
-          const rRect = range.getBoundingClientRect();
-          if (rRect.width > 0 || rRect.height > 0) {
-            pendingSelectionText = raw.slice(0, 160);
-            positionSelectionPop(rRect.left + rRect.width / 2, rRect.top, rRect);
-            return;
-          }
-        }
-      }
-    }
-
-    hideSelectionPop();
-  }
-
   function hitTestSubChip(clientX, clientY) {
     if (wheelSubEl.hidden) return null;
     const chips = wheelSubEl.querySelectorAll('.tm-sub-chip');
@@ -1496,7 +1145,7 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
 
   const onContextMenu = e => {
     if (!kernel.getState().enabledApps.piewheel) return;
-    if (e.target.closest('input, textarea, .tm-island, .tm-pet-anchor, .tm-pet-room, .tm-snap-card, .tm-taskbar')) return;
+    if (e.target.closest('input, textarea, .tm-pet-anchor, .tm-pet-room, .tm-snap-card, .tm-taskbar')) return;
     e.preventDefault();
   };
 
@@ -1527,10 +1176,9 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       e.button === 2 &&
       kernel.getState().enabledApps.piewheel &&
       desktopEl.contains(e.target) &&
-      !e.target.closest('input, textarea, button, a, .tm-island, .tm-pet-anchor, .tm-pet-room, .tm-snap-card, .tm-taskbar')
+      !e.target.closest('input, textarea, button, a, .tm-pet-anchor, .tm-pet-room, .tm-snap-card, .tm-taskbar')
     ) {
       e.preventDefault();
-      hideSelectionPop();
       rightHoldActive = true;
       rightDownAt = performance.now();
       activeSubChoice = null;
@@ -1542,7 +1190,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     // 2. Kéo thanh tiêu đề cửa sổ (có thay thế bằng nút Snap / PieWheel theo WCAG 2.5.7).
     const dragBar = e.target.closest('[data-drag-win]');
     if (dragBar && e.button === 0 && !e.target.closest('button') && desktopEl.clientWidth >= 768) {
-      hideSelectionPop();
       const id = dragBar.dataset.dragWin;
       kernel.focusWindow(id);
       const win = kernel.getState().windows[id];
@@ -1556,20 +1203,11 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       return;
     }
 
-    // Ẩn nút nổi bôi đen khi bấm ra ngoài vùng nội dung cửa sổ Ghi chú / Code.
-    if (!selPopEl.hidden && !e.target.closest('[data-win="notes"] .tm-win-body, [data-win="code"] .tm-win-body')) {
-      hideSelectionPop();
-    }
-
     // 3. Bấm vào cửa sổ để đưa lên trước.
     const winEl = e.target.closest('.tm-win');
     if (winEl) kernel.focusWindow(winEl.dataset.win);
 
-    // 4. Bấm ra ngoài Island Drawer / Pet Dock để đóng gọn.
-    const st = kernel.getState();
-    if (st.island.expanded && !e.target.closest('.tm-island-anchor')) {
-      kernel.setIslandExpanded(false);
-    }
+    // 4. Bấm ra ngoài Pet Dock để đóng gọn.
     if (petDockOpen && !e.target.closest('.tm-pet-anchor') && !e.target.closest('[data-action="toggle-pet-dock"]')) {
       petDockOpen = false;
       renderPetUi(kernel.getState());
@@ -1620,12 +1258,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       }
     }
     clearDragState();
-
-    // Kiểm tra bôi đen văn bản khi thả chuột trong cửa sổ Ghi chú / Code.
-    if (e.target && e.target.closest && e.target.closest('[data-win="notes"] .tm-win-body, [data-win="code"] .tm-win-body')) {
-      if (selInspectTimer) clearTimeout(selInspectTimer);
-      selInspectTimer = setTimeout(() => { selInspectTimer = null; inspectTextSelection(e); }, 0);
-    }
   };
 
   const onPointerCancel = () => {
@@ -1682,7 +1314,7 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       return;
     }
 
-    // Sao chép snippet vào Virtual Clipboard → bật Mini Preview trên Dynamic Island.
+    // Sao chép snippet vào Virtual Clipboard.
     if (target.dataset.copy) {
       kernel.copyToClipboard(target.dataset.copy, { source: 'snippet' });
       const sp = target.querySelector('span');
@@ -1696,12 +1328,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
         }, 1200);
         copyTimers.set(target, tid);
       }
-      return;
-    }
-
-    if (target.dataset.copyResult) {
-      kernel.copyToClipboard(target.dataset.copyResult, { source: 'math-result' });
-      kernel.clearClipboardPreview();
       return;
     }
 
@@ -1721,11 +1347,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     if (target.dataset.subSlice) {
       if (suppressNextWheelClick) return;
       piePlugin.commit(target.dataset.subSlice, Number(target.dataset.subIdx) || 0);
-      return;
-    }
-
-    if (target.dataset.islandTab) {
-      kernel.setIslandExpanded(true, target.dataset.islandTab);
       return;
     }
 
@@ -1779,44 +1400,14 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       petDockOpen = false;
       kernel.reset();
     } else if (act === 'toggle-mic') {
-      kernel.toggleMic('island');
-    } else if (act === 'toggle-island') {
-      kernel.setIslandExpanded(!kernel.getState().island.expanded);
-    } else if (act === 'toggle-dnd') {
-      kernel.toggleDnd();
-    } else if (act === 'toggle-ghost') {
-      kernel.toggleGhostMode();
-    } else if (act === 'island-snaplens') {
-      kernel.setIslandExpanded(false);
-      kernel.triggerSnapLens('ocr');
-    } else if (act === 'dismiss-preview') {
-      kernel.clearClipboardPreview();
+      kernel.toggleMic('taskbar');
     } else if (act === 'dismiss-snap') {
       kernel.dismissSnapCard();
-    } else if (act === 'toggle-media') {
-      kernel.toggleMediaPlay();
-    } else if (act === 'start-download') {
-      kernel.startSampleDownload();
     } else if (act === 'toggle-pet-dock') {
       petDockOpen = !petDockOpen;
       renderPetUi(kernel.getState());
     } else if (act === 'close-room') {
       kernel.setPetRoomOpen(false);
-    } else if (act === 'send-selection-island') {
-      const txt = pendingSelectionText;
-      if (notesInput.selectionEnd > notesInput.selectionStart) {
-        const end = notesInput.selectionEnd;
-        try { notesInput.setSelectionRange(end, end); } catch {}
-      }
-      const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null;
-      if (sel && !sel.isCollapsed && root.contains(sel.anchorNode)) {
-        try { sel.removeAllRanges(); } catch {}
-      }
-      hideSelectionPop();
-      if (txt.length >= 2) {
-        if (kernel.getState().island.expanded) kernel.setIslandExpanded(false);
-        kernel.copyToClipboard(txt, { source: 'selection' });
-      }
     } else if (act === 'dismiss-compare') {
       const st = kernel.getState();
       const doneCount = getQuestSteps(st).filter(s => s.done).length;
@@ -1846,43 +1437,8 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     }, 160);
   };
 
-  const onSubmit = e => {
-    const form = e.target.closest('[data-action="quick-capture"]');
-    if (!form) return;
-    e.preventDefault();
-    const input = form.querySelector('input');
-    if (!input) return;
-    const res = kernel.submitQuickCapture(input.value);
-    if (res) {
-      input.value = '';
-      if (res.kind === 'timer') kernel.setIslandExpanded(false);
-    }
-  };
-
   const onNotesInput = () => {
     kernel.setNotesText(notesInput.value, 'user');
-    hideSelectionPop();
-  };
-
-  const onNotesSelect = e => {
-    inspectTextSelection(e);
-  };
-
-  const onSelectionChange = () => {
-    const active = document.activeElement;
-    const sel = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null;
-    const insideRoot =
-      active === notesInput ||
-      (sel && sel.rangeCount > 0 && (root.contains(sel.anchorNode) || root.contains(sel.focusNode)));
-    if (insideRoot || !selPopEl.hidden) {
-      inspectTextSelection(null);
-    }
-  };
-
-  const onSelectionKeyUp = e => {
-    if (e.target && e.target.closest && e.target.closest('[data-win="notes"] .tm-win-body, [data-win="code"] .tm-win-body')) {
-      inspectTextSelection(e);
-    }
   };
 
   const onKeyDown = e => {
@@ -1891,8 +1447,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
 
     if (e.key === 'Escape') {
       if (st.wheel.open) { piePlugin.close(); e.preventDefault(); }
-      else if (!selPopEl.hidden) { hideSelectionPop(); e.preventDefault(); }
-      else if (st.island.expanded) { kernel.setIslandExpanded(false); e.preventDefault(); }
       else if (st.pet.roomOpen) { kernel.setPetRoomOpen(false); e.preventDefault(); }
       else if (petDockOpen) { petDockOpen = false; renderPetUi(st); e.preventDefault(); }
       return;
@@ -1986,37 +1540,15 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       case 'piewheel:close':
         renderWheel(st);
         return;
-      case 'island:toast':
-      case 'island:toast-clear':
-        renderIslandToastOnly(st);
-        if (eventName === 'island:toast' && st.island.toast) liveRegion.textContent = st.island.toast.message;
+      case 'hud:toast':
+      case 'hud:toast-clear':
+        renderHudToast(st);
+        if (st.hud.toast) liveRegion.textContent = st.hud.toast.message;
         return;
       case 'focus:tick': {
-        renderIslandPillOnly(st);
         if (petDockOpen) {
           const span = petDockEl.querySelector('[data-pet-act="focus"] span');
           if (span) span.textContent = `${t(st.lang).controls.focusRunning} ${fmtCountdown(st.focus.remainingSec)}`;
-        }
-        return;
-      }
-      case 'download:progress': {
-        const str = t(st.lang);
-        const dl = st.media.download;
-        dlBtnEl.disabled = dl.active;
-        dlBtnEl.innerHTML = `${svgIcon('download')}<span>${esc(`${str.controls.downloading} ${dl.progress}%`)}</span>`;
-        dlBarEl.hidden = false;
-        dlFillEl.style.setProperty('--dl-pct', `${dl.progress}%`);
-        renderIslandPillOnly(st);
-        return;
-      }
-      case 'media:lyric': {
-        const track = DEMO_TRACKS[st.media.trackIndex] || DEMO_TRACKS[0];
-        const lyrics = st.lang === 'en' ? track.lyricsEn : track.lyrics;
-        lyricLineEl.textContent = lyrics[st.media.lyricIndex];
-        renderIslandPillOnly(st);
-        if (st.island.expanded && st.island.tab === 'music') {
-          const box = islandDrawerEl.querySelector('.tm-isl-lyric-box');
-          if (box) box.textContent = lyrics[st.media.lyricIndex];
         }
         return;
       }
@@ -2029,7 +1561,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
       case 'preset:change':
       case 'sandbox:reset':
         petDockOpen = false;
-        hideSelectionPop();
         petWalkX = st.pet.x;
         petWalkDir = 1;
         petPatrolIdleUntil = 0;
@@ -2039,7 +1570,6 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
         lastRoomKey = '';
         compareDismissedKey = '';
         compareRenderedKey = '';
-        drawerRenderedTab = '';
         renderAll();
         syncPetLoop();
         syncRoomLoop();
@@ -2048,7 +1578,7 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
         renderAll();
         syncPetLoop();
         syncRoomLoop();
-        if (st.island.toast) liveRegion.textContent = st.island.toast.message;
+        if (st.hud.toast) liveRegion.textContent = st.hud.toast.message;
     }
   });
 
@@ -2060,25 +1590,18 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
   window.addEventListener('blur', onPointerCancel);
   root.addEventListener('click', onClick);
   root.addEventListener('mouseover', onMouseOver);
-  root.addEventListener('submit', onSubmit);
   notesInput.addEventListener('input', onNotesInput);
-  notesInput.addEventListener('select', onNotesSelect);
-  document.addEventListener('selectionchange', onSelectionChange);
-  root.addEventListener('keyup', onSelectionKeyUp);
   root.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
 
   function unmount() {
     clearInterval(secInterval);
-    clearInterval(lyricInterval);
     stopPetLoop();
     stopRoomLoop();
     if (io) io.disconnect();
     document.removeEventListener('visibilitychange', onVisChange);
-    document.removeEventListener('selectionchange', onSelectionChange);
     if (subHoverTimer) clearTimeout(subHoverTimer);
     if (suppressClickTimer) clearTimeout(suppressClickTimer);
-    if (selInspectTimer) clearTimeout(selInspectTimer);
     for (const tid of copyTimers.values()) clearTimeout(tid);
     copyTimers.clear();
     atlasImg.onload = null;
@@ -2092,10 +1615,7 @@ export function mountDesktopShell(container, kernel, { piePlugin, downloads = {}
     window.removeEventListener('blur', onPointerCancel);
     root.removeEventListener('click', onClick);
     root.removeEventListener('mouseover', onMouseOver);
-    root.removeEventListener('submit', onSubmit);
     notesInput.removeEventListener('input', onNotesInput);
-    notesInput.removeEventListener('select', onNotesSelect);
-    root.removeEventListener('keyup', onSelectionKeyUp);
     root.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     container.replaceChildren();

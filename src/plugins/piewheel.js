@@ -1,4 +1,4 @@
-// Plugin PieWheel: 8 cánh mặc định trên Windows + vòng phụ + giao thức kết hợp Dynamic Island.
+// Plugin PieWheel: 8 cánh mặc định trên Windows + vòng phụ.
 import { t } from '../i18n.js';
 import { transformText } from '../kernel.js';
 
@@ -8,7 +8,7 @@ export const PIE_SLICES = [
   { id: 'snaplens',  angleDeg: -45, icon: 'lens',      accent: 'teal' },
   { id: 'snapRight', angleDeg:   0, icon: 'snapRight', accent: 'blue' },
   { id: 'context',   angleDeg:  45, icon: 'spark',     accent: 'violet' },
-  { id: 'island',    angleDeg:  90, icon: 'island',    accent: 'blue' },
+  { id: 'notes',     angleDeg:  90, icon: 'note',      accent: 'blue' },
   { id: 'history',   angleDeg: 135, icon: 'history',   accent: 'amber' },
   { id: 'snapLeft',  angleDeg: 180, icon: 'snapLeft',  accent: 'blue' },
   { id: 'textTools', angleDeg: 225, icon: 'text',      accent: 'emerald' }
@@ -28,6 +28,10 @@ export function executePieAction(kernel, sliceId, subIndex = 0) {
   const state = kernel.getState();
   const str = t(state.lang);
   const active = state.activeWindow;
+  const openNotes = () => {
+    kernel.focusWindow('notes');
+    kernel.showHudToast(str.hud.notesReady, 'info');
+  };
 
   switch (sliceId) {
     case 'pin': {
@@ -59,26 +63,26 @@ export function executePieAction(kernel, sliceId, subIndex = 0) {
       if (subIndex === 0) {
         kernel.toggleMic('piewheel');
       } else if (subIndex === 1) {
-        kernel.setIslandExpanded(true, 'quick');
+        openNotes();
       } else {
         const sample = active === 'code' ? '#539bf5' : '(12+8)*3';
         kernel.copyToClipboard(sample, { source: 'piewheel' });
       }
       break;
     }
-    case 'island': {
+    case 'notes': {
       if (subIndex === 1) {
         kernel.toggleMic('piewheel');
       } else if (subIndex === 2) {
         kernel.startFocus(10, state.lang === 'en' ? 'Quick Sprint' : 'Tập trung nhanh');
       } else {
-        kernel.setIslandExpanded(true, 'quick');
+        openNotes();
       }
       break;
     }
     case 'history': {
       if (subIndex === 1) kernel.triggerSnapLens('ocr');
-      else kernel.setIslandExpanded(true, 'clip');
+      else kernel.showHudToast(str.hud.clipHistory(state.clipboard.history), 'info');
       break;
     }
     case 'textTools': {
@@ -87,7 +91,7 @@ export function executePieAction(kernel, sliceId, subIndex = 0) {
       const labels = str.slices.textTools.sub;
       const curText = state.windows.notes.text;
       const nextText = transformText(curText, mode);
-      // Giống giao thức thật: Text Tools báo Island bỏ qua clipboard tạm.
+      // Text Tools chỉ mượn clipboard tạm, không ghi vào lịch sử.
       kernel.copyToClipboard(nextText, { ignoreHistory: true, source: 'piewheel-text' });
       kernel.focusWindow('notes');
       kernel.setNotesText(nextText, 'piewheel', labels[subIndex] || mode);
